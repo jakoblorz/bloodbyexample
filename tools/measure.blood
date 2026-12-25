@@ -1,0 +1,36 @@
+/// Fails when a code line in `examples/` is too wide for the site's
+/// code column. Port of gobyexample's `tools/measure.go`.
+namespace measure
+
+const MAX_WIDTH: u64 = 68
+
+/// The first too-wide line of `text`, as `(line number, width)`.
+/// Lines with a `//` comment are exempt: docs wrap on the page.
+fn first_wide_line(text: str) -> Option<(u64, u64)> {
+    let number: u64 = 0
+    for raw in text.lines() {
+        number += 1
+        let width = raw.replace("\t", "    ").char_count()
+        if width > MAX_WIDTH && !raw.contains("//") {
+            return .Some((number, width))
+        }
+    }
+    .None
+}
+
+pub fn main() -> u8
+    needs { std.sys.Fs, std.sys.Stdio }
+    fails { std.sys.IoError, std.Malformed } {
+    let status: u8 = 0
+    for example in std.sys.Fs.list("examples")? {
+        let dir = std.path.join("examples", example.name)
+        for source in std.sys.Fs.list(dir)? {
+            let path = std.path.join(dir, source.name)
+            if first_wide_line(std.sys.Fs.read_text(path)?) is .Some((line, width)) {
+                std.sys.Stdio.write_out("measure: $path:$line (rune count = $width)\n")?
+                status = 1
+            }
+        }
+    }
+    status
+}

@@ -1,0 +1,29 @@
+name: Setup Blood
+description: Install Blood and add ~/.blood/bin to PATH
+
+inputs:
+  version:
+    description: Blood release to install
+    required: false
+    default: "0.0.23"
+
+runs:
+  using: composite
+  steps:
+    - name: Install Blood
+      shell: bash
+      env:
+        BLOOD_VERSION: ${{ inputs.version }}
+      run: |
+        set -euo pipefail
+        if command -v blood >/dev/null 2>&1; then
+          echo "Blood already on PATH: $(command -v blood)"
+          exit 0
+        fi
+        install_sh="$(mktemp)"
+        curl -fsSL --retry 5 --retry-delay 2 --retry-all-errors \
+          -o "$install_sh" \
+          "https://raw.githubusercontent.com/anomalyco/blood/v${BLOOD_VERSION}/tools/install/install.sh"
+        sh "$install_sh" --version "$BLOOD_VERSION"
+        rm -f "$install_sh"
+        echo "${HOME}/.blood/bin" >> "$GITHUB_PATH"

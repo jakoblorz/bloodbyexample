@@ -1,0 +1,597 @@
+/// Site generator for Blood by Example, a port of gobyexample's
+/// `tools/generate.go`: split annotated sources into docs and code,
+/// render both, and fill `templates/*.tmpl` into a static site.
+///
+/// Usage: `tools/generate [SITE_DIR]` (default `./public`).
+namespace generate
+
+/// A run of comment lines beside the code that follows it.
+struct Seg {
+    docs: str = "",
+    code: str = "",
+}
+
+struct Source {
+    file: str,
+    segs: Vec<Seg>,
+}
+
+struct Example {
+    id: str,
+    name: str,
+    sources: Vec<Source>,
+}
+
+/// An `examples.txt` entry whose directory is missing.
+@derive(Show)
+struct MissingExample {
+    dir: str,
+}
+
+// Text helpers
+
+fn is_ident_start(c: u8) -> bool {
+    std.text.is_ascii_alpha(c) || c == '_'
+}
+
+fn is_ident(c: u8) -> bool {
+    is_ident_start(c) || std.text.is_ascii_digit(c)
+}
+
+/// First index at or after `from` whose byte fails `keep`.
+fn skip_while(s: str, from: u64, keep: fn(u8) -> bool) -> u64 {
+    let i = from
+    while i < s.len() && keep(s.byte(i)) {
+        i += 1
+    }
+    i
+}
+
+/// Index of `needle` at or after `from`, or the end of `s`.
+fn index_or_end(s: str, needle: str, from: u64) -> u64 {
+    if from >= s.len() {
+        return s.len()
+    }
+    s.find_from(needle, from) ?? s.len()
+}
+
+fn escape_text(s: str) -> str {
+    s.replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;")
+}
+
+fn escape_attr(s: str) -> str {
+    escape_text(s).replace("\"", "&quot;").replace("'", "&#x27;")
+}
+
+fn escape_js(s: str) -> str {
+    s.replace("\\", "\\\\")
+        .replace("'", "\\'")
+        .replace("\n", "\\n")
+        .replace("\r", "\\r")
+        .replace("</", "<\\/")
+}
+
+/// Replace each `{{name}}` in `template` with its slot. Slot text is
+/// never rescanned, so example code may itself contain `{{`.
+fn fill(template: str, slots: Map<str, str>) -> str {
+    let out = ""
+    let at: u64 = 0
+    while at < template.len() {
+        let open = index_or_end(template, "{{", at)
+        out.push(template[at..open])
+        if open == template.len() {
+            break
+        }
+        let close = index_or_end(template, "}}", open)
+        let name = template[open + 2..close].clone()
+        out.push(slots.lookup(name) ?? "")
+        at = close + 2
+    }
+    out
+}
+
+// Markdown, as far as the comments use it
+
+/// Curl a quote from the character before it.
+fn smart_quote(quote: u8, before: u8) -> str {
+    let opens = std.text.is_ascii_space(before) || before == '(' || before == '[' || before == '{'
+    if quote == '"' {
+        return if opens { "&ldquo;" } else { "&rdquo;" }
+    }
+    if std.text.is_ascii_alnum(before) {
+        "'"
+    } else if opens {
+        "&lsquo;"
+    } else {
+        "&rsquo;"
+    }
+}
+
+/// Render `code`, `[text](url)`, `_em_` and `**strong**`. Code spans
+/// are literal: no quotes are curled and no markup applies inside.
+fn inline(s: str) -> str {
+    let out = ""
+    let i: u64 = 0
+    let before: u8 = ' '
+    while i < s.len() {
+        let c = s.byte(i)
+        if c == '`' {
+            let end = index_or_end(s, "`", i + 1)
+            if end < s.len() && end > i + 1 {
+                out.push("<code>${escape_text(s[i + 1..end].clone())}</code>")
+                i = end + 1
+                before = '`'
+                continue
+            }
+        }
+        if c == '[' {
+            let mid = index_or_end(s, "](", i)
+            let end = index_or_end(s, ")", mid)
+            if end < s.len() {
+                let url = escape_text(s[mid + 2..end].clone())
+                out.push("<a href=\"$url\">${inline(s[i + 1..mid].clone())}</a>")
+                i = end + 1
+                before = ')'
+                continue
+            }
+        }
+        if s[i..].starts_with("**") {
+            let end = index_or_end(s, "**", i + 2)
+            if end < s.len() && end > i + 2 {
+                out.push("<strong>${inline(s[i + 2..end].clone())}</strong>")
+                i = end + 2
+                before = '*'
+                continue
+            }
+        }
+        if c == '_' && !is_ident(before) {
+            let end = index_or_end(s, "_", i + 1)
+            let closes = end + 1 >= s.len() || !is_ident(s.byte(end + 1))
+            if end < s.len() && end > i + 1 && closes {
+                out.push("<em>${inline(s[i + 1..end].clone())}</em>")
+                i = end + 1
+                before = '_'
+                continue
+            }
+        }
+        let next = i + std.text.scalar_len(c)
+        if c == '"' || c == '\'' {
+            out.push(smart_quote(c, before))
+        } else {
+            out.push(escape_text(s[i..next].clone()))
+        }
+        before = c
+        i = next
+    }
+    out
+}
+
+fn markdown(docs: str) -> str {
+    let out = ""
+    for part in docs.split("\n\n") {
+        if !part.trim().is_empty() {
+            out.push("<p>${inline(part)}</p>\n")
+        }
+    }
+    out
+}
+
+// Highlighting, with the CSS classes Chroma uses
+
+fn word_class(word: str) -> Option<str> {
+    let declares = [
+        "fn", "struct", "enum", "type", "trait", "impl", "service",
+        "layer", "const", "namespace", "test",
+    ]
+    let keywords = [
+        "pub", "priv", "let", "if", "else", "match", "for", "in",
+        "while", "loop", "break", "continue", "return", "needs",
+        "fails", "provide", "defer", "errdefer", "mut", "move",
+        "fail", "try", "catch", "where", "is", "linear", "from",
+        "requires", "ensures", "use", "and", "or", "not", "view",
+        "scope", "fork", "all", "race", "race_ok", "assert", "self",
+        "Self",
+    ]
+    let types = [
+        "u8", "u16", "u32", "u64", "i8", "i16", "i32", "i64", "f32",
+        "f64", "bool", "str", "Vec", "Option", "Result", "Map", "Set",
+        "Box", "Ordering", "NotFound", "Malformed", "Overflow",
+    ]
+    for w in declares {
+        if w == word { return .Some("kd") }
+    }
+    for w in keywords {
+        if w == word { return .Some("k") }
+    }
+    for w in types {
+        if w == word { return .Some("kt") }
+    }
+    if word == "true" || word == "false" { .Some("kc") } else { .None }
+}
+
+fn span(class: str, text: str) -> str {
+    "<span class=\"$class\">${escape_attr(text)}</span>"
+}
+
+/// End of the quoted literal whose opening quote is at `open`.
+fn quoted_end(code: str, open: u64, escapes: bool) -> u64 {
+    let quote = code.byte(open)
+    let i = open + 1
+    while i < code.len() {
+        let c = code.byte(i)
+        if c == quote {
+            return i + 1
+        }
+        i += if c == '\\' && escapes { 2 } else { 1 }
+    }
+    code.len()
+}
+
+fn is_digit(c: u8) -> bool {
+    std.text.is_ascii_digit(c) || c == '_'
+}
+
+/// `1_000`, `0xff`, `2.5e3`, and a suffix such as `u64`.
+fn number_end(code: str, from: u64) -> u64 {
+    if code[from..].starts_with("0x") {
+        return skip_while(code, from + 2, is_ident)
+    }
+    let i = skip_while(code, from, is_digit)
+    let fraction = i + 1 < code.len()
+        && code.byte(i) == '.'
+        && std.text.is_ascii_digit(code.byte(i + 1))
+    if fraction {
+        i = skip_while(code, i + 1, is_digit)
+    }
+    skip_while(code, i, is_ident)
+}
+
+fn is_blank(c: u8) -> bool {
+    c == ' ' || c == '\t'
+}
+
+/// The class and end of the token that starts at `at`.
+fn token(code: str, at: u64) -> (str, u64) {
+    let c = code.byte(at)
+    let after: u8 = if at + 1 < code.len() { code.byte(at + 1) } else { 0 }
+    if c == '/' && after == '/' {
+        return ("c1", index_or_end(code, "\n", at))
+    }
+    if c == '"' {
+        return ("s", quoted_end(code, at, true))
+    }
+    if c == '\'' {
+        return ("sc", quoted_end(code, at, true))
+    }
+    if code[at..].starts_with("r#\"") {
+        let end = index_or_end(code, "\"#", at + 3)
+        return ("s", if end < code.len() { end + 2 } else { end })
+    }
+    if (c == 'b' || c == 'r') && after == '"' {
+        return ("s", quoted_end(code, at + 1, c == 'b'))
+    }
+    if c == '@' && is_ident_start(after) {
+        return ("nb", skip_while(code, at + 1, is_ident))
+    }
+    if is_ident_start(c) {
+        let end = skip_while(code, at, is_ident)
+        if word_class(code[at..end]) is .Some(class) {
+            return (class.clone(), end)
+        }
+        let next = skip_while(code, end, is_blank)
+        let calls = next < code.len() && code.byte(next) == '('
+        return (if calls { "nf" } else { "nx" }, end)
+    }
+    if std.text.is_ascii_digit(c) {
+        return ("mi", number_end(code, at))
+    }
+    let operator = "=<>!&|+-*/%^~?".contains(code[at..at + std.text.scalar_len(c)])
+    (if operator { "o" } else { "p" }, at + std.text.scalar_len(c))
+}
+
+/// Highlight Blood, giving each line of a multi-line token its span.
+fn highlight_blood(code: str) -> Vec<str> {
+    let lines: Vec<str> = [""]
+    let at: u64 = 0
+    while at < code.len() {
+        let (class, end) = token(code, at)
+        let first = true
+        for part in code[at..end].clone().split("\n") {
+            if !first {
+                lines.push("")
+            }
+            if !part.is_empty() {
+                let last = lines.len() - 1
+                lines[last].push(span(class, part))
+            }
+            first = false
+        }
+        at = end
+    }
+    lines
+}
+
+fn highlight_shell(code: str) -> Vec<str> {
+    let lines: Vec<str> = []
+    for line in code.split("\n") {
+        if line.starts_with("$") || line.starts_with(">") {
+            lines.push("${span("gp", line[..1].clone())}${escape_attr(line[1..].clone())}")
+        } else if line.starts_with("#") {
+            lines.push(span("c1", line))
+        } else if line.is_empty() {
+            lines.push("")
+        } else {
+            lines.push(span("go", line))
+        }
+    }
+    lines
+}
+
+fn render_code(file: str, code: str) -> str {
+    let lines = if file.ends_with(".sh") { highlight_shell(code) } else { highlight_blood(code) }
+    let open = "<span class=\"line\"><span class=\"cl\">"
+    let close = "</span></span>"
+    let body = std.text.join(lines, "\n$close$open")
+    "<pre class=\"chroma\"><code>$open$body$close</code></pre>"
+}
+
+// Parsing
+
+/// The text of a `//` or `#` comment line, or `None` for code.
+fn docs_text(line: str) -> Option<str> {
+    let start = skip_while(line, 0, std.text.is_ascii_space)
+    let rest = line[start..]
+    if rest == "//" {
+        return .Some("")
+    }
+    for mark in ["//", "#"] {
+        let n = mark.len()
+        if rest.starts_with(mark) && rest.len() > n && std.text.is_ascii_space(rest.byte(n)) {
+            return .Some(rest[n + 1..].clone())
+        }
+    }
+    .None
+}
+
+/// A blank line starts a new segment. So does switching between docs
+/// and code when the current segment already has some of the new kind.
+fn parse_segs(text: str) -> Vec<Seg> {
+    let segs: Vec<Seg> = []
+    let after_blank = true
+    let after_docs = false
+    for raw in text.split("\n") {
+        let line = raw.replace("\t", "    ")
+        if line.is_empty() {
+            after_blank = true
+            continue
+        }
+        let docs = docs_text(line)
+        let is_docs = docs.is_some()
+        let starts = after_blank
+        if !starts && is_docs != after_docs {
+            let last = segs.len() - 1
+            starts = if is_docs { !segs[last].docs.is_empty() } else { !segs[last].code.is_empty() }
+        }
+        if starts {
+            segs.push(Seg {})
+        }
+        let last = segs.len() - 1
+        if docs is .Some(d) {
+            if !starts {
+                segs[last].docs.push("\n")
+            }
+            segs[last].docs.push(d)
+        } else {
+            if !segs[last].code.is_empty() {
+                segs[last].code.push("\n")
+            }
+            segs[last].code.push(line)
+        }
+        after_docs = is_docs
+        after_blank = false
+    }
+    segs
+}
+
+/// `If/Else` becomes `if-else`.
+fn slug(name: str) -> str {
+    let out = ""
+    for part in std.text.lower(name).replace("'", "").replace("/", " ").replace("-", " ").split(" ") {
+        if !part.is_empty() {
+            if !out.is_empty() {
+                out.push("-")
+            }
+            out.push(part)
+        }
+    }
+    out
+}
+
+fn read_examples() -> Vec<Example>
+    needs { std.sys.Fs }
+    fails { std.sys.IoError, std.Malformed, MissingExample } {
+    let examples: Vec<Example> = []
+    for name in std.sys.Fs.read_text("examples.txt")?.lines() {
+        if name.is_empty() || name.starts_with("#") {
+            continue
+        }
+        let id = slug(name)
+        let dir = std.path.join("examples", id)
+        if !std.sys.Fs.exists(dir)? {
+            fail MissingExample { dir }
+        }
+        let sources: Vec<Source> = []
+        for entry in std.sys.Fs.list(dir)? {
+            if entry.name.ends_with(".blood") || entry.name.ends_with(".sh") {
+                let text = std.sys.Fs.read_text(std.path.join(dir, entry.name))?
+                sources.push(Source { file: entry.name.clone(), segs: parse_segs(text) })
+            }
+        }
+        examples.push(Example { id, name: name.clone(), sources })
+    }
+    examples
+}
+
+// Pages
+
+struct Templates {
+    index: str,
+    example: str,
+    not_found: str,
+    footer: str,
+}
+
+fn read_templates() -> Templates needs { std.sys.Fs } fails { std.sys.IoError, std.Malformed } {
+    Templates {
+        index: std.sys.Fs.read_text("templates/index.tmpl")?,
+        example: std.sys.Fs.read_text("templates/example.tmpl")?,
+        not_found: std.sys.Fs.read_text("templates/404.tmpl")?,
+        footer: std.sys.Fs.read_text("templates/footer.tmpl")?,
+    }
+}
+
+fn render_index(t: Templates, examples: Vec<Example>) -> str {
+    let items: Vec<str> = []
+    for ex in examples {
+        items.push("        <li><a href=\"${ex.id}\">${escape_attr(ex.name)}</a></li>")
+    }
+    let slots: Map<str, str> = Map.new()
+    slots.insert("items", std.text.join(items, "\n"))
+    slots.insert("footer", t.footer.clone())
+    fill(t.index, slots)
+}
+
+fn render_seg(file: str, seg: Seg, leading: bool, copies: bool) -> str {
+    let class = "code"
+    if seg.code.is_empty() {
+        class.push(" empty")
+    }
+    if leading {
+        class.push(" leading")
+    }
+    let docs = markdown(seg.docs)
+    let code = if seg.code.is_empty() { "" } else { render_code(file, seg.code) }
+    let copy = if copies { "<img title=\"Copy code\" src=\"clipboard.png\" class=\"copy\" />" } else { "" }
+    """
+            <tr>
+              <td class="docs">
+                $docs
+              </td>
+              <td class="$class">
+                $copy
+              $code
+              </td>
+            </tr>
+    """
+}
+
+fn key_jump(key: str, id: str) -> str {
+    """
+
+              if (e.key == "$key") {
+                  window.location.href = '$id';
+              }
+
+    """
+}
+
+fn render_example(t: Templates, examples: Vec<Example>, at: u64) -> str {
+    let ex = examples[at]
+    let tables: Vec<str> = []
+    let js = ""
+    for source in ex.sources {
+        let is_blood = source.file.ends_with(".blood")
+        // The copy button takes the whole program, so only the first
+        // code segment shows it.
+        let copied = !is_blood
+        let rows: Vec<str> = []
+        let i: u64 = 0
+        for seg in source.segs {
+            i += 1
+            let copies = !copied && !seg.code.is_empty()
+            copied = copied || copies
+            rows.push(render_seg(source.file, seg, i < source.segs.len(), copies))
+            let line = if is_blood && !seg.code.is_empty() { escape_js("${seg.code}\n") } else { "" }
+            js.push("codeLines.push('$line');")
+        }
+        tables.push("      <table>\n${std.text.join(rows, "\n")}\n      </table>")
+    }
+    let keys = ""
+    let next = ""
+    if at > 0 {
+        keys.push(key_jump("ArrowLeft", examples[at - 1].id))
+    }
+    if at + 1 < examples.len() {
+        let id = examples[at + 1].id.clone()
+        keys.push(key_jump("ArrowRight", id))
+        next.push("      <p class=\"next\">\n        Next example: ")
+        next.push("<a href=\"$id\" rel=\"next\">${escape_attr(examples[at + 1].name)}</a>.\n      </p>\n")
+    }
+    let slots: Map<str, str> = Map.new()
+    slots.insert("id", ex.id.clone())
+    slots.insert("name", escape_attr(ex.name))
+    slots.insert("keys", keys)
+    slots.insert("tables", std.text.join(tables, "\n"))
+    slots.insert("next", next)
+    slots.insert("js", js)
+    slots.insert("footer", t.footer.clone())
+    fill(t.example, slots)
+}
+
+// Output
+
+/// Write with the usual `0644`; `std.sys.Fs.write` creates files `0600`.
+fn write_file(path: str, bytes: [u8]) needs { std.sys.Fs } fails { std.sys.IoError } {
+    let fd = std.sys.Fs.open(path, .Truncate)?
+    defer { std.sys.Fs.close(move fd) ?? () }
+    std.sys.Fs.write_all(fd, bytes)?
+}
+
+/// Wrangler sets Content-Type from the file extension; example pages
+/// have none, so `_headers` marks them as HTML for Workers.
+fn asset_headers(examples: [Example]) -> str {
+    let headers = ""
+    for i in 0..examples.len() {
+        let id = examples[i].id.clone()
+        headers.push("/$id\n  Content-Type: text/html; charset=utf-8\n\n")
+    }
+    headers
+}
+
+fn generate(site: str)
+    needs { std.sys.Fs }
+    fails { std.sys.IoError, std.Malformed, MissingExample } {
+    if std.sys.Fs.exists(site)? {
+        std.sys.Fs.remove_tree(site)?
+    }
+    std.sys.Fs.make_dir_all(site)?
+    let assets = [
+        "site.css", "site.js", "favicon.ico",
+        "clipboard.png", "og.jpg",
+    ]
+    for name in assets {
+        write_file(
+            std.path.join(site, name),
+            std.sys.Fs.read(std.path.join("templates", name))?,
+        )?
+    }
+    let t = read_templates()?
+    let examples = read_examples()?
+    write_file(std.path.join(site, "index.html"), std.bytes.of_str(render_index(t, examples)))?
+    for i in 0..examples.len() {
+        let id = examples[i].id.clone()
+        let page = std.bytes.of_str(render_example(t, examples, i))
+        write_file(std.path.join(site, id), page)?
+    }
+    let slots: Map<str, str> = Map.new()
+    slots.insert("footer", t.footer.clone())
+    write_file(std.path.join(site, "404.html"), std.bytes.of_str(fill(t.not_found, slots)))?
+    write_file(std.path.join(site, "_headers"), std.bytes.of_str(asset_headers(examples)))?
+}
+
+pub fn main()
+    needs { std.sys.Env, std.sys.Fs }
+    fails { std.sys.IoError, std.Malformed, MissingExample } {
+    let args = std.os.args()
+    generate(if args.len() > 0 { args[0].clone() } else { "public" })?
+}

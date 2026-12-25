@@ -1,0 +1,26 @@
+// Blood supports _constants_ of string, boolean, and
+// numeric values. They're typed and evaluated at
+// compile time.
+
+namespace constants
+
+// `pub const` declares a public constant.
+pub const S: str = "constant"
+
+pub const N: u64 = 500000000
+
+// Const expressions run at compile time, so this
+// division happens before `main`.
+pub const D: f64 = 3.0e20 / N.to_f64()
+
+pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError } {
+    std.sys.Stdio.write_out("$S\n")?
+    std.sys.Stdio.write_out("$D\n")?
+
+    // Convert with `.to_i64()`; Blood doesn't have casts.
+    std.sys.Stdio.write_out("${D.to_i64()}\n")?
+
+    // `std` exposes constants too, such as `std.path.ROOTS`.
+    let line = "${std.path.ROOTS[0]} ${std.path.ROOTS[1]}"
+    std.sys.Stdio.write_out("$line\n")?
+}

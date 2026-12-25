@@ -1,0 +1,16 @@
+{
+  // Name must match the Worker connected in the Cloudflare dashboard (`bbe`).
+  "name": "bloodbyexample",
+  "compatibility_date": "2026-12-25",
+  "assets": {
+    "directory": "./public",
+    "not_found_handling": "404-page"
+  },
+  "previews": {},
+  "observability": {
+    "enabled": true,
+    "traces": {
+      "enabled": true
+    }
+  }
+}
