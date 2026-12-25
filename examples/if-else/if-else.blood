@@ -1,0 +1,37 @@
+// Branching with `if` and `else` is straightforward.
+// Braces are required, parentheses aren't. Blood
+// doesn't have `?:`; use `if c { a } else { b }`
+// instead.
+
+namespace if_else
+
+pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError } {
+
+    // Here's a basic `if` / `else`.
+    if 7u64 % 2 == 0 {
+        std.sys.Stdio.write_out("7 is even\n")?
+    } else {
+        std.sys.Stdio.write_out("7 is odd\n")?
+    }
+
+    // You can have an `if` without an `else`.
+    if 8u64 % 4 == 0 {
+        std.sys.Stdio.write_out("8 is divisible by 4\n")?
+    }
+
+    // Combine conditions with `&&` and `||`.
+    if 8u64 % 2 == 0 || 7u64 % 2 == 0 {
+        std.sys.Stdio.write_out("either 7 or 8 is even\n")?
+    }
+
+    // `if` is an expression, so it can yield a value.
+    let num: i64 = 9
+    let msg = if num < 0 {
+        "is negative"
+    } else if num < 10 {
+        "has 1 digit"
+    } else {
+        "has multiple digits"
+    }
+    std.sys.Stdio.write_out("$num $msg\n")?
+}

@@ -1,0 +1,26 @@
+// A _view_ borrows storage without owning it:
+// `view str` and slices like `s[a..b]`.
+
+namespace views
+
+// `view str` lends one of the inputs.
+fn longer(x: str, y: str) -> view str {
+    if x.len() >= y.len() { x } else { y }
+}
+
+pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError } {
+    std.sys.Stdio.write_out("${longer("orbit", "sun")}\n")?
+    std.sys.Stdio.write_out("${longer("sun", "orbit")}\n")?
+
+    let s = "hello world"
+    // Annotate `view str` if you want to keep the slice
+    // borrowed.
+    let part: view str = s[0..5]
+    std.sys.Stdio.write_out("$part\n")?
+
+    // `.to_owned()` copies; `s` is free again after the
+    // view's last use.
+    let owned = part.to_owned()
+    std.sys.Stdio.write_out("$owned\n")?
+    std.sys.Stdio.write_out("$s\n")?
+}

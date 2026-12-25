@@ -1,0 +1,27 @@
+// A _tuple_ packs multiple values into one. You can
+// destructure it or read fields `.0` and `.1`.
+
+namespace tuples
+
+// `(i64, i64)` is a 2-tuple.
+fn vals() -> (i64, i64) {
+    (3, 7)
+}
+
+pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError } {
+
+    // You can destructure with `let (a, b) = ...`.
+    let (a, b) = vals()
+    std.sys.Stdio.write_out("$a\n")?
+    std.sys.Stdio.write_out("$b\n")?
+
+    // Fields are `.0` and `.1` in source order.
+    let pair = vals()
+    std.sys.Stdio.write_out("${pair.0}\n")?
+    std.sys.Stdio.write_out("${pair.1}\n")?
+
+    // `_` ignores a slot you don't need, just like in
+    // a `match` arm.
+    let (_, c) = vals()
+    std.sys.Stdio.write_out("$c\n")?
+}

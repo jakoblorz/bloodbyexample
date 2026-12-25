@@ -1,0 +1,50 @@
+// Blood tracks _ownership_: who may read, write, or
+// free each value. It doesn't have `&`, `*`, or
+// lifetime syntax.
+
+namespace ownership
+
+@derive(Copy, Eq, Show)
+pub struct Point { x: i64, y: i64 }
+
+// Params are read borrows; `zeroval` cannot change `i`.
+fn zeroval(n: u64) -> u64 {
+    n
+}
+
+// `mut n` is an exclusive borrow; repeat `mut` at the
+// call site.
+fn bump(mut n: u64) {
+    n += 1
+}
+
+// `move` takes ownership; repeat `move` at the call site.
+fn take(move v: Vec<u64>) -> u64 {
+    v.len()
+}
+
+pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError } {
+    let i: u64 = 1
+    std.sys.Stdio.write_out("initial: $i\n")?
+
+    let _ = zeroval(i)
+    std.sys.Stdio.write_out("zeroval: $i\n")?
+
+    bump(mut i)
+    std.sys.Stdio.write_out("bump: $i\n")?
+
+    // `Copy` values copy on assignment.
+    let a = Point { x: 1, y: 2 }
+    let b = a
+    std.sys.Stdio.write_out("a: $a\n")?
+    std.sys.Stdio.write_out("b: $b\n")?
+
+    // Other values are affine: you move them or call
+    // `.clone()`.
+    let msg = "hi"
+    let copy = msg.clone()
+    std.sys.Stdio.write_out("clone: $msg $copy\n")?
+
+    let nums: Vec<u64> = [1, 2, 3]
+    std.sys.Stdio.write_out("taken: ${take(move nums)}\n")?
+}

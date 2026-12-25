@@ -1,0 +1,28 @@
+// Blood supports
+// [_recursive functions_](https://en.wikipedia.org/wiki/Recursion_(computer_science)).
+// Here's a classic example.
+
+namespace recursion
+
+// `fact` calls itself down to `fact(0)`.
+fn fact(n: u64) -> u64 {
+    if n == 0 {
+        1
+    } else {
+        n * fact(n - 1)
+    }
+}
+
+// `fib` calls itself twice per step.
+fn fib(n: u64) -> u64 {
+    if n < 2 {
+        n
+    } else {
+        fib(n - 1) + fib(n - 2)
+    }
+}
+
+pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError } {
+    std.sys.Stdio.write_out("${fact(7)}\n")?
+    std.sys.Stdio.write_out("${fib(7)}\n")?
+}

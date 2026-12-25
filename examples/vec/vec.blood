@@ -1,0 +1,51 @@
+// `Vec` is Blood's owned, growable list. You'll use
+// it more often than a fixed [array](arrays).
+
+namespace vec
+
+pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError } {
+
+    // An empty `Vec` needs an element type until you
+    // push something Blood can infer from.
+    let s: Vec<str> = []
+    std.sys.Stdio.write_out("empty: $s\n")?
+    std.sys.Stdio.write_out("len: ${s.len()}\n")?
+
+    // `push` moves in an element; a named value needs `move`.
+    s.push("a")
+    s.push("b")
+    s.push("c")
+    std.sys.Stdio.write_out("set: $s\n")?
+
+    // `v[i]` traps out of bounds; `.get_cloned(i)`
+    // returns an `Option`.
+    std.sys.Stdio.write_out("get: ${s[2]}\n")?
+    std.sys.Stdio.write_out("cloned: ${s.get_cloned(1) ?? ""}\n")?
+
+    // `.len()` counts elements.
+    std.sys.Stdio.write_out("len: ${s.len()}\n")?
+
+    // `.contains` checks membership.
+    std.sys.Stdio.write_out("has: ${s.contains("b")}\n")?
+
+    // A variable needs `move` to push.
+    s.push("d")
+    let extra = "e"
+    s.push(move extra)
+    std.sys.Stdio.write_out("apd: $s\n")?
+
+    // `.pop()` takes the last element, or fails `NotFound`
+    // if the vec is empty.
+    let last = s.pop() ?? ""
+    std.sys.Stdio.write_out("pop: $last\n")?
+    std.sys.Stdio.write_out("after: $s\n")?
+
+    // A literal fills a `Vec`; `.sort()` orders it in place.
+    let nums: Vec<u64> = [3, 1, 2]
+    nums.sort()
+    std.sys.Stdio.write_out("sorted: $nums\n")?
+
+    // `.clear()` drops the elements.
+    s.clear()
+    std.sys.Stdio.write_out("clear: $s\n")?
+}

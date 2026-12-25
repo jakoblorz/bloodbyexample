@@ -1,0 +1,41 @@
+// [_Closures_](https://en.wikipedia.org/wiki/Closure_(computer_science))
+// capture their surroundings and pass straight into
+// calls.
+
+namespace closures
+
+// `twice` applies `f` twice; `from { f }` lets the
+// body call it repeatedly.
+fn twice(x: i64, f: i64 -> i64 from { f }) -> i64 {
+    f(f(x))
+}
+
+// Zero-arg callbacks use `() -> R`.
+fn retry(f: () -> i64 from { f }) -> i64 {
+    f()
+}
+
+pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError } {
+
+    // Capturing closures go straight into a call site.
+    let xs: Vec<i64> = [-2, 0, 3, 5]
+    let min: i64 = 0
+    let pos = xs.filter { x => x > min }
+    std.sys.Stdio.write_out("$pos\n")?
+
+    // You can pass a closure as an argument too.
+    let n = twice(3, { x => x + 1 })
+    std.sys.Stdio.write_out("$n\n")?
+
+    // A stored `fn(T) -> R` can't capture; only inline
+    // closures can.
+    let f: fn(i64) -> i64 = { x => x + 1 }
+    std.sys.Stdio.write_out("${f(10)}\n")?
+
+    // Call zero-arg closures with `retry() { ... }`
+    // or `{ => ... }`.
+    let a = retry() { 2 }
+    std.sys.Stdio.write_out("$a\n")?
+    let b = retry({ => 3 })
+    std.sys.Stdio.write_out("$b\n")?
+}

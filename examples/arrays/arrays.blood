@@ -1,0 +1,45 @@
+// In Blood, an _array_ is a numbered sequence of
+// elements of a specific length: `[T; N]`. In typical
+// Blood code, [slices](slices) and [Vec](vec) are
+// much more common.
+
+namespace arrays
+
+pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError } {
+
+    // An array holds exactly 5 `i64`s; its length is part
+    // of the type.
+    let a: [i64; 5] = [0, 0, 0, 0, 0]
+    std.sys.Stdio.write_out("emp: ${a.to_vec()}\n")?
+
+    // You set and get with `array[index]`.
+    a[4] = 100
+    std.sys.Stdio.write_out("set: ${a.to_vec()}\n")?
+    std.sys.Stdio.write_out("get: ${a[4]}\n")?
+
+    // `.len()` returns the length.
+    std.sys.Stdio.write_out("len: ${a.len()}\n")?
+
+    // A literal fills an array; `[0; 5]` repeats a value.
+    let b: [i64; 5] = [1, 2, 3, 4, 5]
+    std.sys.Stdio.write_out("dcl: ${b.to_vec()}\n")?
+    let c: [i64; 5] = [0; 5]
+    std.sys.Stdio.write_out("fill: ${c.to_vec()}\n")?
+
+    // You can nest array types for multiple dimensions.
+    let two_d: [[i64; 3]; 2] = [[0; 3]; 2]
+    for i in 0..2 {
+        for j in 0..3 {
+            two_d[i][j] = (i + j).to_i64()
+        }
+    }
+    let r0 = two_d[0].to_vec()
+    let r1 = two_d[1].to_vec()
+    std.sys.Stdio.write_out("2d: [$r0, $r1]\n")?
+
+    // You can initialize a nested array in one expression.
+    two_d = [[1, 2, 3], [1, 2, 3]]
+    r0 = two_d[0].to_vec()
+    r1 = two_d[1].to_vec()
+    std.sys.Stdio.write_out("2d: [$r0, $r1]\n")?
+}

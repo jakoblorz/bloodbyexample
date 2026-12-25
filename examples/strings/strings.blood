@@ -1,0 +1,60 @@
+// A `str` is UTF-8 text. `.len()` counts bytes;
+// `.chars()` walks Unicode scalars. Here are some
+// common operations.
+
+namespace strings
+
+// A tiny struct so `"${user.name}"` reads a field.
+struct User { name: str }
+
+pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError } {
+
+    // `$name` interpolates a variable; `${user.name}`
+    // handles fields and expressions.
+    let name = "blood"
+    std.sys.Stdio.write_out("hello $name\n")?
+    let user = User { name: "ana" }
+    std.sys.Stdio.write_out("hi ${user.name}\n")?
+
+    // Byte length, prefixes, and substring search.
+    let s = "hello"
+    std.sys.Stdio.write_out("len: ${s.len()}\n")?
+    std.sys.Stdio.write_out("byte: ${s.byte(0)}\n")?
+    std.sys.Stdio.write_out("starts: ${s.starts_with("he")}\n")?
+    std.sys.Stdio.write_out("has: ${s.contains("ll")}\n")?
+
+    // `.find` returns a byte offset or fails `NotFound`.
+    let at = s.find("e") ?? 0
+    std.sys.Stdio.write_out("find: $at\n")?
+
+    // Contains, split, replace, and trim.
+    std.sys.Stdio.write_out("trim: ${"  hi  ".trim()}\n")?
+    std.sys.Stdio.write_out("split: ${"a-b-c".split("-")}\n")?
+    std.sys.Stdio.write_out("lines: ${"one\ntwo\n".lines()}\n")?
+    std.sys.Stdio.write_out("rep: ${"foo".replace("o", "0")}\n")?
+
+    // `.push` appends in place; Blood doesn't have `+`
+    // for strings.
+    let msg = "hi"
+    msg.push("!")
+    std.sys.Stdio.write_out("push: $msg\n")?
+
+    // `.chars()` yields Unicode scalars as `u32`.
+    for c: u32 in "go".chars() {
+        std.sys.Stdio.write_out("char: $c\n")?
+    }
+
+    // `.len()` is bytes; `.chars()` counts scalars.
+    let cafe = "café"
+    std.sys.Stdio.write_out("bytes: ${cafe.len()}\n")?
+    let n: u64 = 0
+    for c: u32 in cafe.chars() {
+        n += 1
+    }
+    std.sys.Stdio.write_out("chars: $n\n")?
+
+    // Raw strings use `r#"..."#` so you don't have to
+    // escape quotes.
+    let raw = r#"a\nb"#
+    std.sys.Stdio.write_out("raw: $raw\n")?
+}

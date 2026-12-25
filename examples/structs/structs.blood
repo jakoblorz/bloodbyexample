@@ -1,0 +1,45 @@
+// Blood's _structs_ are typed collections of fields.
+// They're useful for grouping data together to form
+// records.
+
+namespace structs
+
+// `Person` has `name` and `age`; `age` defaults to `0`.
+@derive(Eq, Show)
+pub struct Person {
+    name: str
+    age: u64 = 0
+}
+
+// Methods are `fn Type.name(value: Type)` companions.
+// `str` is not `Copy`, so `Person` is affine.
+fn Person.greet(p: Person) -> str {
+    "hi ${p.name}"
+}
+
+pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError } {
+    // You create a struct with a literal.
+    let bob = Person { name: "Bob", age: 20 }
+    std.sys.Stdio.write_out("$bob\n")?
+
+    let alice = Person { name: "Alice", age: 30 }
+    std.sys.Stdio.write_out("$alice\n")?
+
+    // Omitted fields use their defaults.
+    let fred = Person { name: "Fred" }
+    std.sys.Stdio.write_out("$fred\n")?
+
+    // You can read fields with a dot.
+    let s = Person { name: "Sean", age: 50 }
+    std.sys.Stdio.write_out("${s.name}\n")?
+
+    // `let` is already mutable, so you can assign to fields.
+    s.age = 51
+    std.sys.Stdio.write_out("$s\n")?
+
+    // `..s.clone()` fills the remaining fields.
+    let q = Person { age: 52, ..s.clone() }
+    std.sys.Stdio.write_out("$q\n")?
+
+    std.sys.Stdio.write_out("${s.greet()}\n")?
+}

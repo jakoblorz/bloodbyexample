@@ -1,0 +1,29 @@
+// `str` is UTF-8. For raw bytes, use `[u8]`,
+// `b"..."`, and `std.bytes.Bytes`.
+
+namespace bytes
+
+pub fn main()
+    needs { std.sys.Stdio }
+    fails { std.sys.IoError, std.Malformed } {
+
+    // A `b"hi"` literal is a fixed `[u8; 2]` array.
+    let hi: [u8; 2] = b"hi"
+    std.sys.Stdio.write_out("${hi[0]} ${hi[1]}\n")?
+
+    // `Bytes` is a growable byte buffer.
+    let b = std.bytes.Bytes.new()
+    b.push_byte('h')
+    b.push_str("i!")
+    let text = b.to_str() ?? ""
+    std.sys.Stdio.write_out("$text\n")?
+
+    // `of_str` copies a string into a `Vec<u8>`.
+    let d = std.bytes.of_str("hello")
+    std.sys.Stdio.write_out("$d\n")?
+
+    // Slice with `d[a..b]`; `.to_str` checks that the
+    // bytes are valid UTF-8.
+    let ell = std.bytes.to_str(d[1..4])?
+    std.sys.Stdio.write_out("$ell\n")?
+}

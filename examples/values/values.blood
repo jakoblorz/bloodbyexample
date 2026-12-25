@@ -1,0 +1,23 @@
+// Blood has various value types including strings,
+// integers, floats, and booleans. Here are a few
+// basic examples.
+
+namespace values
+
+pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError } {
+
+    // Strings interpolate with `$name` / `${expr}`.
+    // Blood doesn't have `+` for strings.
+    let lang = "blood"
+    std.sys.Stdio.write_out("$lang\n")?
+
+    // Integer and float literals need a type, like `1u64`
+    // or `7.0f64`.
+    std.sys.Stdio.write_out("1+1 = ${1u64 + 1}\n")?
+    std.sys.Stdio.write_out("7.0/3.0 = ${7.0f64 / 3.0}\n")?
+
+    // Booleans work with `&&`, `||`, and `!`.
+    std.sys.Stdio.write_out("${true && false}\n")?
+    std.sys.Stdio.write_out("${true || false}\n")?
+    std.sys.Stdio.write_out("${!true}\n")?
+}

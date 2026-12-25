@@ -1,0 +1,37 @@
+// _Methods_ are functions on a type, called with a
+// dot. Here's how to define and use them.
+
+namespace methods
+
+@derive(Copy, Eq, Show)
+pub struct Rect { width: u64, height: u64 }
+
+// `area` takes `Rect` by read borrow.
+fn Rect.area(r: Rect) -> u64 {
+    r.width * r.height
+}
+
+fn Rect.perim(r: Rect) -> u64 {
+    2 * r.width + 2 * r.height
+}
+
+// `mut r` is an exclusive borrow; a dot call supplies
+// `mut` automatically.
+fn Rect.grow(mut r: Rect, n: u64) {
+    r.width += n
+    r.height += n
+}
+
+pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError } {
+    let r = Rect { width: 10, height: 5 }
+
+    // Here we call the methods defined on `Rect`.
+    std.sys.Stdio.write_out("area: ${r.area()}\n")?
+    std.sys.Stdio.write_out("perim: ${r.perim()}\n")?
+
+    r.grow(1)
+    std.sys.Stdio.write_out("grown: ${r.area()}\n")?
+
+    // You can also call them as `Rect.area(r)`.
+    std.sys.Stdio.write_out("area: ${Rect.area(r)}\n")?
+}

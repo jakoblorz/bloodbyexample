@@ -1,0 +1,32 @@
+// In Blood, _variables_ are declared with `let` and
+// used by the compiler to check types. You can
+// reassign them later.
+
+namespace variables
+
+pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError } {
+
+    // `let` is already mutable; Blood doesn't have `let mut`.
+    let a = "initial"
+    std.sys.Stdio.write_out("$a\n")?
+
+    // One `let` per variable. Integers need a type when
+    // there's nothing to infer from.
+    let b: i64 = 1
+    let c: i64 = 2
+    std.sys.Stdio.write_out("$b $c\n")?
+
+    // Blood infers the type from the value.
+    let d = true
+    std.sys.Stdio.write_out("$d\n")?
+
+    // Blood doesn't have implicit zero values; you need
+    // to give each `let` an initial value.
+    let e: i64 = 0
+    std.sys.Stdio.write_out("$e\n")?
+
+    // Assign a new value with `=` whenever you like.
+    let f = "pear"
+    f = "apple"
+    std.sys.Stdio.write_out("$f\n")?
+}

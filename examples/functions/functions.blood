@@ -1,0 +1,27 @@
+// _Functions_ take typed parameters and return a
+// value. We'll look at a few different examples.
+
+namespace functions
+
+// A function that takes two `i64`s and returns their sum.
+// The last expression is the return value, so you can
+// often skip `return`.
+fn plus(a: i64, b: i64) -> i64 {
+    a + b
+}
+
+// Each parameter names its type. `return` works too
+// if you want an early exit.
+fn plus_plus(a: i64, b: i64, c: i64) -> i64 {
+    return a + b + c
+}
+
+pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError } {
+
+    // Call it with `name(args)`.
+    let res = plus(1, 2)
+    std.sys.Stdio.write_out("1+2 = $res\n")?
+
+    res = plus_plus(1, 2, 3)
+    std.sys.Stdio.write_out("1+2+3 = $res\n")?
+}
