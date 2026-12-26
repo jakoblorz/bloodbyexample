@@ -90,3 +90,55 @@ jobs:
           accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
           wranglerVersion: "4.177.0"
           command: preview delete --name pr-${{ github.event.pull_request.number }} --skip-confirmation
+
+      # wrangler-action creates a GitHub Deployment for the Preview (environment
+      # = preview name) and does not remove it on `preview delete`.
+      - name: Delete GitHub deployments
+        if: always()
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          ENVIRONMENT: pr-${{ github.event.pull_request.number }}
+        run: |
+          set -euo pipefail
+          ids="$(gh api --paginate \
+            "repos/${GITHUB_REPOSITORY}/deployments?environment=${ENVIRONMENT}" \
+            --jq '.[].id')"
+          if [ -z "$ids" ]; then
+            echo "No GitHub deployments for environment ${ENVIRONMENT}"
+            exit 0
+          fi
+          for id in $ids; do
+            gh api --method POST \
+              "repos/${GITHUB_REPOSITORY}/deployments/${id}/statuses" \
+              -f state=inactive \
+              -f description='Workers Preview deleted' \
+              >/dev/null
+            gh api --method DELETE \
+              "repos/${GITHUB_REPOSITORY}/deployments/${id}"
+          done
+
+      # Environment delete needs a different set of permissions, which GITHUB_TOKEN
+      # cannot have. GH_ADMIN_TOKEN is a repo-scoped PAT with that permission.
+      - name: Delete GitHub environment
+        if: always()
+        env:
+          GH_TOKEN: ${{ secrets.GH_ADMIN_TOKEN }}
+          ENVIRONMENT: pr-${{ github.event.pull_request.number }}
+        run: |
+          set -euo pipefail
+          if [ -z "${GH_TOKEN:-}" ]; then
+            echo "GH_ADMIN_TOKEN is not set; skipping environment delete"
+            exit 0
+          fi
+          if output="$(gh api --method DELETE \
+            "repos/${GITHUB_REPOSITORY}/environments/${ENVIRONMENT}" \
+            2>&1)"; then
+            echo "Deleted GitHub environment ${ENVIRONMENT}"
+            exit 0
+          fi
+          if printf '%s\n' "$output" | grep -q '(HTTP 404)'; then
+            echo "GitHub environment ${ENVIRONMENT} already gone"
+            exit 0
+          fi
+          printf '%s\n' "$output" >&2
+          exit 1
