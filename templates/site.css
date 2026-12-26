@@ -43,53 +43,177 @@ table {
 }
 
 
+/* Fonts (OpenMono, SIL OFL 1.1; see OPENMONO-OFL.txt) */
+@font-face {
+  font-family: "OpenMono Kinky";
+  src: url("openmono-kinky-400.woff2") format("woff2");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: "OpenMono Kinky";
+  src: url("openmono-kinky-400i.woff2") format("woff2");
+  font-weight: 400;
+  font-style: italic;
+  font-display: swap;
+}
+@font-face {
+  font-family: "OpenMono Kinky";
+  src: url("openmono-brand-500.woff2") format("woff2");
+  font-weight: 500;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: "OpenMono Cond";
+  src: url("openmono-cond-500.woff2") format("woff2");
+  font-weight: 500;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: "OpenMono Kinky Fallback";
+  src: local("Menlo"), local("Consolas"), local("DejaVu Sans Mono"), local("Courier New");
+  size-adjust: 99.66%;
+  ascent-override: 92%;
+  descent-override: 24%;
+  line-gap-override: 0%;
+}
+@font-face {
+  font-family: "OpenMono Cond Fallback";
+  src: local("Menlo"), local("Consolas"), local("Courier New");
+  size-adjust: 87.2%;
+  ascent-override: 92%;
+  descent-override: 24%;
+  line-gap-override: 0%;
+}
+
+
+/* Tokens from blood-lang.org */
+:root {
+  --bs-text: "OpenMono Kinky", "OpenMono Kinky Fallback", ui-monospace, "SF Mono", Menlo, monospace;
+  --bs-cond: "OpenMono Cond", "OpenMono Cond Fallback", "OpenMono Kinky", ui-monospace, monospace;
+  --bs-ground: #0a0a0a;
+  --bs-surface: #131211;
+  --bs-surface-2: #161618;
+  --bs-red: #dc1f3a;
+  --bs-red-bright: #ff4258;
+  --bs-ink: #f4f2ee;
+  --bs-ink-body: #c9c6c0;
+  --bs-ink-2: #94918b;
+  --bs-ink-3: #6c6a66;
+  color-scheme: dark;
+}
+
+
 /* Layout and typography */
+html, body {
+  background-color: var(--bs-ground);
+  color: var(--bs-ink-body);
+}
 body {
-  font-family: 'Georgia', serif;
-  font-size: 16px;
-  line-height: 20px;
+  font-family: var(--bs-text);
+  font-size: 15px;
+  line-height: 1.65;
+  font-variant-ligatures: none;
+  font-feature-settings: "calt" 0;
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+::selection {
+  background: var(--bs-red);
+  color: #fff;
+}
+p {
+  text-wrap: pretty;
 }
 em {
   font-style: italic;
+  color: var(--bs-ink);
+}
+strong {
+  font-weight: 500;
+  color: var(--bs-ink);
 }
 h2 {
-  font-size: 32px;
-  line-height: 40px;
+  font-family: var(--bs-cond);
+  font-weight: 500;
+  font-size: 28px;
+  line-height: 1.25;
+  letter-spacing: 0.01em;
+  color: #f2f2f2;
   margin-top: 40px;
 }
-h2 a {
+a, a:visited {
+  color: var(--bs-ink);
+  text-decoration: underline;
+  text-decoration-color: #4f4c47;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.24em;
+  transition: color 0.15s ease, text-decoration-color 0.15s ease;
+}
+a:hover, a:focus-visible {
+  color: #fff;
+  text-decoration-color: var(--bs-red);
+}
+a:focus-visible {
+  outline: 1px solid var(--bs-red-bright);
+  outline-offset: 3px;
+}
+h2 a, h2 a:visited {
+  color: #f2f2f2;
+  text-decoration: none;
+}
+h2 a:hover, h2 a:focus-visible {
+  color: var(--bs-red);
   text-decoration: none;
 }
 div.example {
-  width: 995px;
-  max-width: calc(100% - 24px);
+  width: 1020px;
+  max-width: calc(100% - 32px);
   margin-left: auto;
   margin-right: auto;
   margin-bottom: 120px;
 }
 div.example table {
-  margin-top: 15px;
-  margin-bottom: 20px;
+  margin-top: 20px;
+  margin-bottom: 24px;
 }
 p.next {
   margin-bottom: 20px;
+  color: var(--bs-ink-2);
 }
 p.footer {
-  font-size: 75%;
+  margin-top: 32px;
+  font-size: 12px;
+  line-height: 1.6;
+  color: var(--bs-ink-3);
+}
+p.footer a, p.footer a:visited {
+  color: var(--bs-ink-2);
+  text-decoration: none;
+}
+p.footer a:hover, p.footer a:focus-visible {
+  color: #e6e6e6;
 }
 div#intro {
-  width: 420px;
-  min-width: 420px;
-  max-width: 420px;
+  width: 520px;
+  max-width: calc(100% - 32px);
   margin-left: auto;
   margin-right: auto;
   margin-bottom: 120px;
 }
 div#intro p {
-  padding-top: 20px;
+  padding-top: 18px;
 }
 div#intro ul {
   padding-top: 20px;
+}
+div#intro li {
+  line-height: 1.75;
 }
 table td {
   border: 0;
@@ -104,122 +228,75 @@ td.docs {
   text-align: left;
 }
 td.docs p {
-  padding-right: 5px;
-  padding-top: 5px;
-  padding-bottom: 15px;
+  padding-right: 20px;
+  padding-top: 6px;
+  padding-bottom: 14px;
 }
 td.code {
-  width: 575px;
-  max-width: 575px;
-  min-width: 575px;
-  padding-top: 5px;
-  padding-right: 5px;
-  padding-left: 5px;
-  padding-bottom: 5px;
+  width: 600px;
+  max-width: 600px;
+  min-width: 600px;
+  box-sizing: border-box;
+  padding: 6px 12px;
   vertical-align: top;
+  background: var(--bs-surface);
 }
 td.code.leading {
-  padding-bottom: 11px;
+  padding-bottom: 12px;
+}
+td.code.empty {
+  background: var(--bs-ground);
 }
 pre, code {
-  font-size: 14px; line-height: 18px;
-  font-family: 'Menlo', 'Monaco', 'Consolas', 'Lucida Console', monospace;
+  font-family: var(--bs-text);
+  font-variant-ligatures: contextual common-ligatures;
+  font-feature-settings: "calt" 1;
+}
+pre {
+  font-size: 13.5px;
+  line-height: 1.62;
+  color: #e3e1dd;
+}
+:not(pre) > code {
+  font-size: 0.92em;
+  color: #ece9e3;
+  background: var(--bs-surface-2);
+  padding: 0.1em 0.36em;
+  border-radius: 2px;
 }
 img.copy {
   height: 16px;
   width: 16px;
   float: right;
   cursor: pointer;
-  margin-right: 4px;
+  margin-left: 8px;
+  filter: invert(1);
+  opacity: 0.45;
+  transition: opacity 0.15s ease;
+}
+img.copy:hover {
+  opacity: 0.9;
 }
 
 
-/* Colors: light mode */
-body {
-  background-color: #ffffff;
-  color: #252519;
-}
-td.code.empty {
-  background: #ffffff;
-}
-a, a:visited {
-  color: #261a3b;
-}
-p.footer {
-  color: #808080;
-}
-p.footer a, p.footer a:visited {
-  color: #808080;
-}
-td.code {
-  background: #f0f0f0;
-}
-
-/* Syntax highlighting: light mode */
-body .nx { }                 /* Name.Other: package, variable, struct, param, generic type names, etc. */
-body .nf { }                 /* Name.Function: function names (def and call) */
-body .o  { }                 /* Operator: :=, &, *, +, &&, <, etc. */
-body .p  { }                 /* Plain: = , . : [ ( { etc. */
-body .k  { color: #954121 }  /* Keyword: if, for, range, return, defer, etc.  */
-body .kc { color: #954121 }  /* Keyword.Constant: nil, true, false */
-body .kd { color: #954121 }  /* Keyword.Declaration: func, var, type, struct, map, chan, etc. */
-body .kn { color: #954121 }  /* Keyword.Namespace: package, import */
-body .nb { color: #954121 }  /* Name.Builtin: make, len, delete, append, etc. */
-body .kt { color: #b00040 }  /* Keyword.Type: string, int, byte, error, etc. */
-body .m  { color: #666666 }  /* Literal.Number */
-body .mf { color: #666666 }  /* Literal.Number.Float */
-body .mh { color: #666666 }  /* Literal.Number.Hex */
-body .mi { color: #666666 }  /* Literal.Number.Integer */
-body .mo { color: #666666 }  /* Literal.Number.Oct */
-body .s  { color: #219161 }  /* Literal.String */
-body .sc { color: #219161 }  /* Literal.String.Char */
-body .gp { color: #000080 }  /* Generic.Prompt: shell prompt */
-body .go { color: #808080 }  /* Generic.Output: shell output */
-body .c1 { color: #808080 }  /* Comment.Single */
-
-
-@media (prefers-color-scheme: dark) {
-  /* Colors: dark mode */
-  body {
-    background-color: #1f1f1f;
-    color: #dadada;
-  }
-  td.code.empty {
-    background: #1f1f1f;
-  }
-  a, a:visited {
-    color: #e4e4e4;
-  }
-  p.footer {
-    color: #898e98;
-  }
-  p.footer a, p.footer a:visited {
-    color: #898e98;
-  }
-  td.code {
-    background: #282828;
-  }
-
- 
-  /* Syntax highlighting: dark mode */
-  body .nx { }                 /* Name.Other */
-  body .nf { }                 /* Name.Function */
-  body .o  { }                 /* Operator */
-  body .p  { }                 /* Plain */
-  body .k  { color: #af5a54 }  /* Keyword */
-  body .kc { color: #af5a54 }  /* Keyword.Constant */
-  body .kd { color: #af5a54 }  /* Keyword.Declaration */
-  body .kn { color: #af5a54 }  /* Keyword.Namespace */
-  body .nb { color: #af5a54 }  /* Name.Builtin */
-  body .kt { color: #b64343 }  /* Keyword.Type */
-  body .m  { color: #688ec8 }  /* Literal.Number */
-  body .mf { color: #688ec8 }  /* Literal.Number.Float */
-  body .mh { color: #688ec8 }  /* Literal.Number.Hex */
-  body .mi { color: #688ec8 }  /* Literal.Number.Integer */
-  body .mo { color: #688ec8 }  /* Literal.Number.Oct */
-  body .s  { color: #718e72 }  /* Literal.String */
-  body .sc { color: #718e72 }  /* Literal.String.Char */
-  body .gp { color: #8a6ab1 }  /* Generic.Prompt */
-  body .go { color: #868686 }  /* Generic.Output */
-  body .c1 { color: #868686 }  /* Comment.Single */
-}
+/* Syntax highlighting (aligned with blood-lang.org tk-* palette) */
+body .nx { color: #e3e1dd; }                    /* Name.Other: variables, fields, namespaces */
+body .nf { color: #ffffff; }                    /* Name.Function (tk-f) */
+body .nb { color: #ffffff; }                    /* Name.Builtin / @attributes (tk-a) */
+body .o  { color: #686868; }                    /* Operator (tk-p) */
+body .p  { color: #686868; }                    /* Punctuation (tk-p) */
+body .k  { color: var(--bs-red); }              /* Keyword (tk-k) */
+body .kc { color: var(--bs-red); }              /* Keyword.Constant: true, false (tk-k) */
+body .kd { color: var(--bs-red); }              /* Keyword.Declaration (tk-k) */
+body .kn { color: var(--bs-red); }              /* Keyword.Namespace (tk-k) */
+body .kt { color: #a8a195; }                    /* Keyword.Type & PascalCase types/variants (tk-t) */
+body .m  { color: #d1bc8c; }                    /* Literal.Number (tk-n) */
+body .mf { color: #d1bc8c; }                    /* Literal.Number.Float (tk-n) */
+body .mh { color: #d1bc8c; }                    /* Literal.Number.Hex (tk-n) */
+body .mi { color: #d1bc8c; }                    /* Literal.Number.Integer (tk-n) */
+body .mo { color: #d1bc8c; }                    /* Literal.Number.Oct (tk-n) */
+body .s  { color: #d1bc8c; }                    /* Literal.String (tk-s) */
+body .sc { color: #d1bc8c; }                    /* Literal.String.Char (tk-s) */
+body .c1 { color: #686868; font-style: italic; } /* Comment.Single (tk-c) */
+body .gp { color: var(--bs-red); }              /* Generic.Prompt: shell prompt */
+body .go { color: var(--bs-ink-2); }            /* Generic.Output: shell output */

@@ -24,6 +24,7 @@ fn content_type(path: str) -> str {
         (".png", "image/png"),
         (".jpg", "image/jpeg"),
         (".ico", "image/x-icon"),
+        (".woff2", "font/woff2"),
     ]
     for (suffix, kind) in types {
         if path.ends_with(suffix) {
