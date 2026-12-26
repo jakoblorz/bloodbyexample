@@ -3,17 +3,6 @@
 
 namespace matching
 
-@derive(Copy)
-pub enum Day {
-    Mon,
-    Tue,
-    Wed,
-    Thu,
-    Fri,
-    Sat,
-    Sun,
-}
-
 pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError } {
 
     // You can match an integer; `_` is the fallback.
@@ -27,10 +16,10 @@ pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError } {
     std.sys.Stdio.write_out("Write $i as $word\n")?
 
     // `|` joins patterns in one arm.
-    let d = Day.Sat
-    let when = match d {
-        .Sat | .Sun => "weekend",
-        .Mon | .Tue | .Wed | .Thu | .Fri => "weekday",
+    let day: u64 = 6
+    let when = match day {
+        6 | 7 => "weekend",
+        _ => "weekday",
     }
     std.sys.Stdio.write_out("It's the $when\n")?
 
@@ -42,10 +31,4 @@ pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError } {
         _ => "zero",
     }
     std.sys.Stdio.write_out("$n is $kind\n")?
-
-    // `if x is .Some(v)` binds the payload when it matches.
-    let maybe: Option<i64> = .Some(7)
-    if maybe is .Some(v) {
-        std.sys.Stdio.write_out("got $v\n")?
-    }
 }

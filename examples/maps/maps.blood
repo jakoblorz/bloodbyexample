@@ -24,7 +24,8 @@ pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError } {
     std.sys.Stdio.write_out("len: ${m.len()}\n")?
     std.sys.Stdio.write_out("has: ${m.contains("k2")}\n")?
 
-    // `.get_view` borrows the value.
+    // `.get_view` borrows the value; `is .Some(n)` binds
+    // it when the key is present.
     if m.get_view("k1") is .Some(n) {
         std.sys.Stdio.write_out("view: $n\n")?
     }
