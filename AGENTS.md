@@ -61,8 +61,11 @@ Cloudflare Worker (`wrangler.jsonc`) that serves `public/`.
 - **Build (every run except a closed PR):** install Blood with
   `.github/actions/setup-blood` (pinned version), then run `tools/measure`
   and `tools/generate`. A too-wide code line or a missing example fails the run.
-- **Push to `main`, or a manual run:** `wrangler deploy` publishes the
-  Worker to production.
+- **Push to `main`, or a manual run on `main`:** `wrangler deploy` publishes
+  the Worker to production. On those runs, the build job also uses the
+  `production` GitHub environment. GitHub creates a deployment for each run
+  (and the environment on first use) and links it to the Worker URL. Other
+  runs set an empty environment name, so they don't use an environment.
 - **PR opened, updated, or reopened:** `wrangler preview --name pr-<number>`
   uploads a preview Worker. wrangler-action also creates a GitHub
   Deployment with an environment named `pr-<number>`. The job then posts
