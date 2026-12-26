@@ -117,7 +117,7 @@ jobs:
               "repos/${GITHUB_REPOSITORY}/deployments/${id}"
           done
 
-      # Environment delete needs Administration: write, which GITHUB_TOKEN
+      # Environment delete needs a different set of permissions, which GITHUB_TOKEN
       # cannot have. GH_ADMIN_TOKEN is a repo-scoped PAT with that permission.
       - name: Delete GitHub environment
         if: always()
