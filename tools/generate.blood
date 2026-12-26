@@ -178,6 +178,28 @@ fn markdown(docs: str) -> str {
 
 // Highlighting, with the CSS classes Chroma uses
 
+fn is_pascal_type(word: str) -> bool {
+    if word == "T" {
+        return true
+    }
+    if word.is_empty() {
+        return false
+    }
+    let first = word.byte(0)
+    if first < 'A' || first > 'Z' {
+        return false
+    }
+    let i: u64 = 1
+    while i < word.len() {
+        let c = word.byte(i)
+        if c >= 'a' && c <= 'z' {
+            return true
+        }
+        i += 1
+    }
+    false
+}
+
 fn word_class(word: str) -> Option<str> {
     let declares = [
         "fn", "struct", "enum", "type", "trait", "impl", "service",
@@ -190,12 +212,10 @@ fn word_class(word: str) -> Option<str> {
         "fail", "try", "catch", "where", "is", "linear", "from",
         "requires", "ensures", "use", "and", "or", "not", "view",
         "scope", "fork", "all", "race", "race_ok", "assert", "self",
-        "Self",
     ]
     let types = [
         "u8", "u16", "u32", "u64", "i8", "i16", "i32", "i64", "f32",
-        "f64", "bool", "str", "Vec", "Option", "Result", "Map", "Set",
-        "Box", "Ordering", "NotFound", "Malformed", "Overflow",
+        "f64", "bool", "str",
     ]
     for w in declares {
         if w == word { return .Some("kd") }
@@ -206,7 +226,10 @@ fn word_class(word: str) -> Option<str> {
     for w in types {
         if w == word { return .Some("kt") }
     }
-    if word == "true" || word == "false" { .Some("kc") } else { .None }
+    if word == "true" || word == "false" {
+        return .Some("kc")
+    }
+    if is_pascal_type(word) { .Some("kt") } else { .None }
 }
 
 fn span(class: str, text: str) -> str {
@@ -250,9 +273,19 @@ fn is_blank(c: u8) -> bool {
     c == ' ' || c == '\t'
 }
 
+fn is_op(c: u8) -> bool {
+    c == '=' || c == '<' || c == '>' || c == '!' || c == '&'
+        || c == '|' || c == '+' || c == '-' || c == '*'
+        || c == '/' || c == '%' || c == '^' || c == '~'
+        || c == '?'
+}
+
 /// The class and end of the token that starts at `at`.
 fn token(code: str, at: u64) -> (str, u64) {
     let c = code.byte(at)
+    if std.text.is_ascii_space(c) {
+        return ("", skip_while(code, at, std.text.is_ascii_space))
+    }
     let after: u8 = if at + 1 < code.len() { code.byte(at + 1) } else { 0 }
     if c == '/' && after == '/' {
         return ("c1", index_or_end(code, "\n", at))
@@ -285,24 +318,47 @@ fn token(code: str, at: u64) -> (str, u64) {
     if std.text.is_ascii_digit(c) {
         return ("mi", number_end(code, at))
     }
-    let operator = "=<>!&|+-*/%^~?".contains(code[at..at + std.text.scalar_len(c)])
-    (if operator { "o" } else { "p" }, at + std.text.scalar_len(c))
+    if c == '.' && after == '.' {
+        let end = if at + 2 < code.len() && code.byte(at + 2) == '=' { at + 3 } else { at + 2 }
+        return ("p", end)
+    }
+    if is_op(c) {
+        let end = at + 1
+        while end < code.len() && is_op(code.byte(end)) {
+            if code.byte(end) == '/' && end + 1 < code.len() && code.byte(end + 1) == '/' {
+                break
+            }
+            end += 1
+        }
+        return ("o", end)
+    }
+    ("p", at + std.text.scalar_len(c))
 }
 
 /// Highlight Blood, giving each line of a multi-line token its span.
 fn highlight_blood(code: str) -> Vec<str> {
     let lines: Vec<str> = [""]
     let at: u64 = 0
+    let after_fn = false
     while at < code.len() {
-        let (class, end) = token(code, at)
+        let (raw_class, end) = token(code, at)
+        let text = code[at..end].clone()
+        let class = if after_fn && raw_class == "nx" { "nf" } else { raw_class.clone() }
+        if !class.is_empty() {
+            after_fn = text == "fn"
+        }
         let first = true
-        for part in code[at..end].clone().split("\n") {
+        for part in text.split("\n") {
             if !first {
                 lines.push("")
             }
             if !part.is_empty() {
                 let last = lines.len() - 1
-                lines[last].push(span(class, part))
+                if class.is_empty() {
+                    lines[last].push(escape_attr(part))
+                } else {
+                    lines[last].push(span(class, part))
+                }
             }
             first = false
         }
@@ -568,6 +624,8 @@ fn generate(site: str)
     let assets = [
         "site.css", "site.js", "favicon.ico",
         "clipboard.png", "og.jpg",
+        "openmono-kinky-400.woff2", "openmono-kinky-400i.woff2",
+        "openmono-brand-500.woff2", "openmono-cond-500.woff2",
     ]
     for name in assets {
         write_file(
