@@ -35,7 +35,7 @@ jobs:
 
       - name: Build
         run: |
-          tools/measure
+          tools/lint
           tools/generate
 
       - name: Deploy Worker
