@@ -1,0 +1,19 @@
+// `std.Log` provides straightforward tools for
+// outputting logs: `info`, `warn`, `error`, `debug`,
+// and `trace`.
+
+namespace logging
+
+pub fn main()
+    needs { std.Log, std.sys.Stdio }
+    fails { std.sys.IoError } {
+
+    // The default layer, `std.Log.Null`, is silent.
+    std.Log.info("hello")
+    std.Log.warn("careful")
+
+    // Write them directly so this page actually shows
+    // output.
+    std.sys.Stdio.write_out("hello\n")?
+    std.sys.Stdio.write_out("careful\n")?
+}

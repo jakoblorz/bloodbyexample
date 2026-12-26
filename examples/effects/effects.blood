@@ -1,0 +1,36 @@
+// `needs` lists the services a function uses;
+// `provide` chooses the implementations. Here's a
+// small example.
+
+namespace effects
+
+// This helper needs a clock; callers provide one or
+// list `Clock` in their own `needs`.
+fn stamp() -> u64 needs { std.sys.Clock } {
+    std.sys.Clock.now()
+}
+
+// Needs a filesystem and a clock; `fails` names what
+// `?` may raise.
+fn save_note(path: str, body: [u8]) -> u64
+    needs { std.sys.Fs, std.sys.Clock }
+    fails { std.sys.IoError } {
+    let ts = std.sys.Clock.now()
+    std.sys.Fs.write_atomic(path, body)?
+    ts
+}
+
+// `main` omits services it provides. A nested `provide`
+// swaps in a clock that always reads 0.
+pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError } {
+    provide { std.sys.Clock.Fixed } {
+        std.sys.Stdio.write_out("${stamp()}\n")?
+    }
+}
+
+// Tests wire memory layers: `MemFs` and a fixed clock.
+test "save a note" {
+    provide { std.sys.MemFs, std.sys.Clock.Fixed } {
+        assert save_note("/a.txt", b"hi")? == 0
+    }
+}

@@ -22,3 +22,44 @@ Strings
 Bytes
 Structs
 Methods
+Enums
+Option
+Result
+Traits
+Generics
+Failures
+Custom Errors
+Try and Catch
+Defer
+Effects
+Provide
+Refinement Types
+Derive
+JSON
+Tasks
+Scope
+Race
+Channels
+Mutexes
+Atomic Counters
+Testing
+Property Tests
+Command-Line Arguments
+Command-Line Flags
+Environment Variables
+Reading Files
+Writing Files
+Line Filters
+File Paths
+Directories
+Temporary Files and Directories
+HTTP Client
+HTTP Server
+Regular Expressions
+Time
+Number Parsing
+URL Parsing
+Base64 Encoding
+Logging
+SIMD
+Exit

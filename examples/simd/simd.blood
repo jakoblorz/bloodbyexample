@@ -1,0 +1,26 @@
+// SIMD compares many lanes at once. `std.simd` loads
+// are safe; you don't deal with raw pointers.
+
+namespace simd
+
+// `splat` fills a `u8x32`; each `load` reads 32 bytes.
+// The tail is scalar.
+fn has_byte(data: [u8], b: u8) -> bool {
+    let needle = std.simd.u8x32.splat(b)
+    let pos: u64 = 0
+    while pos + 32 <= data.len() {
+        let block = std.simd.u8x32.load(data, pos)
+        if (block == needle).any() { return true }
+        pos += 32
+    }
+    data[pos..].any { byte => byte == b }
+}
+
+pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError } {
+    // 33 bytes: one block plus a tail. `'a'` hits the
+    // vector, `'6'` the tail, `'!'` neither.
+    let data = b"abcdefghijklmnopqrstuvwxyz0123456"
+    std.sys.Stdio.write_out("${has_byte(data, 'a')}\n")?
+    std.sys.Stdio.write_out("${has_byte(data, '6')}\n")?
+    std.sys.Stdio.write_out("${has_byte(data, '!')}\n")?
+}

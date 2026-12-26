@@ -1,0 +1,47 @@
+// `defer` runs on every structured exit; several run
+// last-in first-out. `errdefer` runs only on failure.
+// Traps skip both.
+
+namespace defer_demo
+
+// A real file would open, then defer `close_quiet`.
+// This demo just prints so the output stays deterministic.
+fn write_demo() needs { std.sys.Stdio } fails { std.sys.IoError } {
+    std.sys.Stdio.write_out("creating\n")?
+    defer std.sys.Stdio.write_out("closing\n")?
+    std.sys.Stdio.write_out("writing\n")?
+}
+
+// Success pushes `2`, then `1`. Failure also runs
+// `errdefer`, so `3`, then `2`, then `1`.
+fn deferred_log(
+    mut log: Vec<u64>,
+    should_fail: bool,
+) fails { std.NotFound } {
+    defer log.push(1)
+    defer log.push(2)
+    errdefer log.push(3)
+    if should_fail {
+        fail std.NotFound {}
+    }
+}
+
+pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError } {
+    write_demo()?
+
+    let ok: Vec<u64> = []
+    try {
+        deferred_log(mut ok, false)?
+    } catch {
+        std.NotFound { .. } => {}
+    }
+    std.sys.Stdio.write_out("ok $ok\n")?
+
+    let bad: Vec<u64> = []
+    try {
+        deferred_log(mut bad, true)?
+    } catch {
+        std.NotFound { .. } => {}
+    }
+    std.sys.Stdio.write_out("fail $bad\n")?
+}

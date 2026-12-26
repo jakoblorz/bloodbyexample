@@ -1,0 +1,34 @@
+// `provide` picks a layer for each service. Helpers
+// keep `needs`, so roots can swap implementations.
+
+namespace providing
+
+// The helper still declares `needs`; the root chooses
+// which layer to provide.
+fn save_note(path: str, body: [u8]) -> u64
+    needs { std.sys.Fs, std.sys.Clock }
+    fails { std.sys.IoError } {
+    let ts = std.sys.Clock.now()
+    std.sys.Fs.write_atomic(path, body)?
+    ts
+}
+
+// `main` needs `Stdio` from Host. `MemFs` and
+// `Clock.Fixed` keep this run in memory at time 0.
+pub fn main()
+    needs { std.sys.Stdio }
+    fails { std.sys.IoError, std.Malformed } {
+    provide { std.sys.MemFs, std.sys.Clock.Fixed } {
+        let ts = save_note("/a.txt", b"hi")?
+        let body = std.sys.Fs.read_text("/a.txt")?
+        std.sys.Stdio.write_out("$ts\n")?
+        std.sys.Stdio.write_out("$body\n")?
+    }
+}
+
+// The same helper and layers, as a test.
+test "save a note" {
+    provide { std.sys.MemFs, std.sys.Clock.Fixed } {
+        assert save_note("/a.txt", b"hi")? == 0
+    }
+}

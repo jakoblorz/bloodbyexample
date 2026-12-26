@@ -1,0 +1,36 @@
+// `@derive(std.Json)` gives a type JSON support; then
+// you `encode` and `decode`.
+
+namespace json
+
+// `rename` sets the wire key; `omit_empty` drops a
+// `.None` field instead of writing `null`.
+@derive(std.Json)
+struct Observation {
+    @std.Json(rename: "target")
+    name: str,
+    @std.Json(omit_empty: true)
+    crater: Option<str>,
+}
+
+pub fn main()
+    needs { std.sys.Stdio }
+    fails { std.sys.IoError, std.json.Bad } {
+    let plain = Observation {
+        name: "Mimas",
+        crater: .None
+    }
+    std.sys.Stdio.write_out("${std.json.encode(plain)}\n")?
+
+    let tagged = Observation {
+        name: "Mimas",
+        crater: .Some("Herschel")
+    }
+    let text = std.json.encode(tagged)
+    std.sys.Stdio.write_out("$text\n")?
+
+    // Decode uses the wire key `target`, not `name`.
+    let again = std.json.decode<Observation>(text)?
+    let crater = again.crater ?? "none"
+    std.sys.Stdio.write_out("$crater\n")?
+}

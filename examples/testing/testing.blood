@@ -1,0 +1,36 @@
+// Tests live next to the code they check. `blood test`
+// runs every reachable `test` block.
+
+namespace testing
+
+// We'll test this helper.
+pub fn greet(name: str) -> str {
+    "hello, $name"
+}
+
+pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError } {
+    std.sys.Stdio.write_out("${greet("world")}\n")?
+}
+
+// `assert` prints both sides of `==` on failure.
+test "greets" {
+    assert greet("blood") == "hello, blood"
+}
+
+// A loop over cases is a handy way to cover several
+// inputs.
+test "table" {
+    let cases: Vec<(str, str)> = [
+        ("ana", "hello, ana"),
+        ("bob", "hello, bob"),
+    ]
+    for c in cases {
+        assert greet(c.0) == c.1
+    }
+}
+
+// `@tag` selects tests with `blood test --tag slow`.
+@tag("slow")
+test "long" {
+    assert greet("blood by example") == "hello, blood by example"
+}

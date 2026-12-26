@@ -1,0 +1,43 @@
+// `Option<T>` is `.Some(v)` or `.None` for a value
+// that may be missing.
+
+namespace option
+
+// `??` fills in a default when `get_cloned` is `.None`.
+fn first(xs: Vec<u64>) -> u64 {
+    xs.get_cloned(0) ?? 0
+}
+
+fn label(x: Option<u64>) -> str {
+    if x is .Some(v) {
+        "some: $v"
+    } else {
+        "none"
+    }
+}
+
+fn require(x: Option<u64>) -> u64 {
+    let .Some(v) = x else { return 0 }
+    v * 2
+}
+
+pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError } {
+    let a: Option<u64> = .Some(7)
+    let b: Option<u64> = .None
+    std.sys.Stdio.write_out("$a\n")?
+    std.sys.Stdio.write_out("$b\n")?
+
+    std.sys.Stdio.write_out("or: ${a ?? 0}\n")?
+    std.sys.Stdio.write_out("or: ${b ?? 0}\n")?
+
+    std.sys.Stdio.write_out("${label(a)}\n")?
+    std.sys.Stdio.write_out("${label(b)}\n")?
+
+    std.sys.Stdio.write_out("let: ${require(a)}\n")?
+    std.sys.Stdio.write_out("let: ${require(b)}\n")?
+
+    let xs: Vec<u64> = [10, 20]
+    let empty: Vec<u64> = []
+    std.sys.Stdio.write_out("first: ${first(xs)}\n")?
+    std.sys.Stdio.write_out("first: ${first(empty)}\n")?
+}

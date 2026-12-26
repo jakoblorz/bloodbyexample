@@ -1,0 +1,39 @@
+// A [_mutex_](https://en.wikipedia.org/wiki/Mutual_exclusion)
+// protects shared state. `Mutex` is linear, owns the
+// value, and traps on re-entry.
+
+namespace mutexes
+
+@derive(Copy)
+struct Counts { a: u64, b: u64 }
+
+// `m.with { mut v => ... }` locks, lends `v`, then unlocks.
+fn inc_a(m: std.sync.Mutex<Counts>, n: u64) {
+    for _ in 0..n {
+        m.with { mut c => c.a += 1 }
+    }
+}
+
+fn inc_b(m: std.sync.Mutex<Counts>, n: u64) {
+    for _ in 0..n {
+        m.with { mut c => c.b += 1 }
+    }
+}
+
+pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError } {
+    provide { std.tasks.Tasks.Deterministic } {
+        let m = std.sync.Mutex.new(Counts { a: 0, b: 0 })
+
+        // Two tasks bump `a` and one bumps `b`; `all`
+        // waits for them.
+        let _ = all {
+            inc_a(m, 10000),
+            inc_a(m, 10000),
+            inc_b(m, 10000),
+        }
+
+        let c = std.sync.Mutex.into_inner(move m)
+        std.sys.Stdio.write_out("a: ${c.a}\n")?
+        std.sys.Stdio.write_out("b: ${c.b}\n")?
+    }
+}

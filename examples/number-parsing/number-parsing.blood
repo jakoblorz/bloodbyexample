@@ -1,0 +1,49 @@
+// Parsing numbers from strings is a basic but common
+// task; here's how `std.num` does it.
+
+namespace number_parsing
+
+pub fn main()
+    needs { std.sys.Stdio }
+    fails { std.sys.IoError, std.Malformed, std.Overflow } {
+
+    // `parse_f64` reads a decimal float from a string.
+    let f = std.num.parse_f64("1.234")?
+    std.sys.Stdio.write_out("$f\n")?
+
+    // `parse_i64` accepts `+` or `-`; `parse_u64` is unsigned.
+    let i = std.num.parse_i64("123")?
+    std.sys.Stdio.write_out("$i\n")?
+    let n = std.num.parse_i64("-123")?
+    std.sys.Stdio.write_out("$n\n")?
+    let u = std.num.parse_u64("789")?
+    std.sys.Stdio.write_out("$u\n")?
+
+    // `parse_u64_radix` reads base `2..=36`; `1c8` is 456.
+    let hex = std.num.parse_u64_radix("1c8", 16)?
+    std.sys.Stdio.write_out("$hex\n")?
+
+    // `parse_bool` accepts only `true` or `false`.
+    let b = std.num.parse_bool("true")?
+    std.sys.Stdio.write_out("$b\n")?
+
+    // Bad digits fail `Malformed`; too-large values fail
+    // `Overflow`.
+    let bad = try {
+        let _ = std.num.parse_u64("wat")?
+        "ok"
+    } catch {
+        std.Malformed { .. } => "malformed",
+        std.Overflow { .. } => "overflow",
+    }
+    std.sys.Stdio.write_out("$bad\n")?
+
+    let big = try {
+        let _ = std.num.parse_u64("18446744073709551616")?
+        "ok"
+    } catch {
+        std.Malformed { .. } => "malformed",
+        std.Overflow { .. } => "overflow",
+    }
+    std.sys.Stdio.write_out("$big\n")?
+}

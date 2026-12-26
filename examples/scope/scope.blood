@@ -1,0 +1,30 @@
+// `scope { ... }` is a wait-group: every `fork` stays
+// in a lexical group, and the block joins on exit.
+// Each `fork` yields a linear `Task<T, E>`.
+
+namespace scope
+
+// This is the work each task runs.
+fn worker(id: u64) -> u64 {
+    id
+}
+
+pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError } {
+    provide { std.tasks.Tasks.Deterministic } {
+        // Launch several tasks, then join them in source
+        // order.
+        scope {
+            let t1 = fork { worker(1) }
+            let t2 = fork { worker(2) }
+            let t3 = fork { worker(3) }
+
+            let a = std.tasks.Task.join_ok(move t1)
+            let b = std.tasks.Task.join_ok(move t2)
+            let c = std.tasks.Task.join_ok(move t3)
+
+            std.sys.Stdio.write_out("Worker $a done\n")?
+            std.sys.Stdio.write_out("Worker $b done\n")?
+            std.sys.Stdio.write_out("Worker $c done\n")?
+        }
+    }
+}

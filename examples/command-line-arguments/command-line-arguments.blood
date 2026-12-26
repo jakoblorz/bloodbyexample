@@ -1,0 +1,20 @@
+// [_Command-line arguments_](https://en.wikipedia.org/wiki/Command-line_interface#Arguments)
+// are a common way to parameterize a program. Here's
+// how Blood exposes them.
+
+namespace args
+
+pub fn main()
+    needs { std.sys.Env, std.sys.Stdio }
+    fails { std.sys.IoError } {
+    // `std.os.args()` excludes the program name; index 0
+    // is the first argument. The path is
+    // `std.sys.Process.self_path`.
+    let args = std.os.args()
+    std.sys.Stdio.write_out("${std.text.join(args, " ")}\n")?
+
+    // Index the vector, or pick one with `std.sys.Env.arg(i)`.
+    std.sys.Stdio.write_out("${args[0]}\n")?
+    let third = std.sys.Env.arg(2) ?? ""
+    std.sys.Stdio.write_out("$third\n")?
+}

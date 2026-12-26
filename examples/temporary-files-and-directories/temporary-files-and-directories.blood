@@ -1,0 +1,27 @@
+// Throughout a program we often want data that isn't
+// needed after it exits. *Temporary files and
+// directories* are useful for this purpose.
+
+namespace temporary_files
+
+pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError } {
+    provide { std.sys.MemFs } {
+
+        // `MemFs` keeps this demo deterministic. Tests can
+        // use `std.r#test.TempDir` for a unique real path.
+        let dir = std.path.join("/tmp", "bbe-example")
+        std.sys.Fs.make_dir_all(dir)?
+        std.sys.Stdio.write_out("Temp dir: $dir\n")?
+
+        // Then write a scratch file inside that directory.
+        let path = std.path.join(dir, "file1")
+        std.sys.write_text(path, "hello")?
+        std.sys.Stdio.write_out("Temp file: $path\n")?
+
+        // `remove_tree` deletes the tree like `rm -r`;
+        // `exists` is then `false`.
+        std.sys.Fs.remove_tree(dir)?
+        let here = std.sys.Fs.exists(dir)?
+        std.sys.Stdio.write_out("exists: $here\n")?
+    }
+}

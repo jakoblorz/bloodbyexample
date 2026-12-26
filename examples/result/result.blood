@@ -1,0 +1,41 @@
+// `Result<T, E>` keeps success or failure as a value.
+// For ordinary errors, use `fails { E }` instead; see
+// [Failures](failures).
+
+namespace result
+
+// `.Ok(v)` holds a value; `.Err(e)` holds an error.
+// `E` can be `str` here; a `fails` row cannot use `str`.
+fn f(arg: u64) -> Result<u64, str> {
+    if arg == 42 {
+        .Err("can't work with 42")
+    } else {
+        .Ok(arg + 3)
+    }
+}
+
+// `?` forwards `.Err(e)` when the function returns a
+// `Result` with the same `E`.
+fn double(arg: u64) -> Result<u64, str> {
+    let n = f(arg)?
+    .Ok(n * 2)
+}
+
+pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError } {
+    for arg in [7u64, 42u64] {
+
+        // You can `match` on `.Ok` and `.Err`.
+        let msg = match f(arg) {
+            .Ok(r) => "f worked: $r",
+            .Err(e) => "f failed: $e",
+        }
+        std.sys.Stdio.write_out("$msg\n")?
+    }
+
+    // `double(7)` is `.Ok(20)`; `unwrap_or` supplies a
+    // fallback for `.Err`.
+    let n = double(7).unwrap_or(0)
+    std.sys.Stdio.write_out("$n\n")?
+    let d = f(42).unwrap_or(0)
+    std.sys.Stdio.write_out("$d\n")?
+}

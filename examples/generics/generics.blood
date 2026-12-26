@@ -1,0 +1,56 @@
+// Functions and types can take _type parameters_.
+// Bounds name the traits `T` must implement.
+
+namespace generics
+
+// `std.Eq` enables `==`; type arguments are inferred.
+fn index_of<T: std.Eq>(xs: Vec<T>, v: T) -> Option<u64> {
+    let i = 0
+    for x in xs {
+        if x == v {
+            return .Some(i)
+        }
+        i += 1
+    }
+    .None
+}
+
+// `move` takes ownership; `Copy` types copy cheaply.
+fn biggest<T: std.Ord + std.Copy>(move a: T, move b: T) -> T {
+    match a.cmp(b) {
+        .Less => b,
+        _ => a,
+    }
+}
+
+// `from { f }` lets `twice` call the closure; trailing
+// closures fill it.
+fn twice<T>(x: T, f: T -> T from { f }) -> T {
+    f(f(x))
+}
+
+// Generic structs work the same way as generic functions.
+@derive(Eq, Show)
+pub struct Duo<T> {
+    a: T
+    b: T
+}
+
+pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError } {
+    let s: Vec<str> = ["foo", "bar", "zoo"]
+
+    // Here `T` is inferred as `str`; `??` defaults the
+    // index.
+    let i = index_of(s, "zoo") ?? 0
+    std.sys.Stdio.write_out("index of zoo: $i\n")?
+
+    // Inferred as `u64`; `biggest<u64>(3, 9)` is explicit.
+    let n = biggest(3u64, 9u64)
+    std.sys.Stdio.write_out("biggest: $n\n")?
+
+    let t = twice(2u64) { x => x * 3 }
+    std.sys.Stdio.write_out("twice: $t\n")?
+
+    let d = Duo<u64> { a: 1, b: 2 }
+    std.sys.Stdio.write_out("duo: $d\n")?
+}

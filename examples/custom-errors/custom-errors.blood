@@ -1,0 +1,59 @@
+// It's possible to define custom error types as
+// structs or enums that satisfy `Discard`.
+// `@derive(Show)` makes `"$e"` print them.
+
+namespace custom_errors
+
+// A struct error carries fields you can bind in `catch`.
+// `str` is not `Copy`, so this type is affine.
+@derive(Show)
+pub struct ArgError {
+    arg: u64
+    message: str
+}
+
+fn f(arg: u64) -> u64 fails { ArgError } {
+    if arg == 42 {
+        fail ArgError { arg, message: "can't work with it" }
+    }
+    arg + 3
+}
+
+// An enum models closed cases; `fail .BadInput` infers
+// `Error`.
+@derive(Copy, Show)
+pub enum Error {
+    BadInput
+    Overflow
+}
+
+fn parse(n: u64) -> u64 fails { Error } {
+    if n == 0 {
+        fail .BadInput
+    }
+    if n > 1000 {
+        fail .Overflow
+    }
+    n
+}
+
+pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError } {
+    let (arg, message) = try {
+        let _ = f(42)?
+        (0u64, "ok")
+    } catch {
+        ArgError { arg, message } => (arg, message)
+    }
+    std.sys.Stdio.write_out("$arg\n")?
+    std.sys.Stdio.write_out("$message\n")?
+
+    for n in [0u64, 2000u64] {
+        let msg = try {
+            let _ = parse(n)?
+            "ok"
+        } catch {
+            e => "$e"
+        }
+        std.sys.Stdio.write_out("$msg\n")?
+    }
+}

@@ -1,0 +1,35 @@
+// The `http` package has a typed HTTP client;
+// `@derive(std.Json)` decodes response bodies.
+
+namespace http_client
+
+@derive(std.Json)
+struct Repo { full_name: str, stargazers_count: u64 }
+
+// A live GET: execute the request, require 2xx, then
+// decode the body. `main` does not call this; provide
+// `http.Client.Host` to hit the network.
+fn fetch_repo(name: str) -> Repo
+    needs { http.Client }
+    fails { http.ClientError } {
+    let url = "https://api.github.com/repos/$name"
+    let req = http.ClientRequest.get(url)
+    http.Client.execute(req)?.filter_status_ok()?.json<Repo>()?
+}
+
+// Print the request, then decode a stub body so this
+// page can run offline.
+pub fn main()
+    needs { std.sys.Stdio }
+    fails { std.sys.IoError, std.json.Bad } {
+    let name = "ada/engine"
+    std.sys.Stdio.write_out(
+        "GET https://api.github.com/repos/$name\n"
+    )?
+
+    let body = r#"{"full_name":"ada/engine","stargazers_count":5}"#
+    let repo = std.json.decode<Repo>(body)?
+    std.sys.Stdio.write_out(
+        "${repo.full_name} has ${repo.stargazers_count} stars\n"
+    )?
+}

@@ -1,0 +1,4 @@
+$ blood run writing-files.blood
+wrote 5 bytes
+wrote 7 bytes
+wrote 9 bytes

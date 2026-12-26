@@ -1,0 +1,49 @@
+// `std.path` parses and builds *file paths* using
+// POSIX `'/'` rules.
+
+namespace file_paths
+
+pub fn main()
+    needs { std.sys.Stdio }
+    fails { std.sys.IoError, std.NotFound } {
+    // `join` builds a path from a base and a child name.
+    let p = std.path.join(
+        std.path.join("dir1", "dir2"),
+        "filename"
+    )
+    std.sys.Stdio.write_out("p: $p\n")?
+
+    // `normalize` folds extra slashes, `.`, and `..`.
+    let a = std.path.join("dir1", "filename")
+    std.sys.Stdio.write_out("$a\n")?
+    let b = std.path.normalize("dir1/../dir1/filename")
+    std.sys.Stdio.write_out("$b\n")?
+
+    // `parent` and `file_name` split off the last component.
+    let dir = std.path.parent(p)?
+    let base = std.path.file_name(p)?
+    std.sys.Stdio.write_out("parent(p): $dir\n")?
+    std.sys.Stdio.write_out("file_name(p): $base\n")?
+
+    // You can check whether a path is absolute.
+    let rel = std.path.is_abs("dir/file")
+    std.sys.Stdio.write_out("$rel\n")?
+    let abs = std.path.is_abs("/dir/file")
+    std.sys.Stdio.write_out("$abs\n")?
+
+    let filename = "config.json"
+
+    // `extension` is the text after the last `.`.
+    let ext = std.path.extension(filename)?
+    std.sys.Stdio.write_out("$ext\n")?
+
+    // `with_extension` with `""` strips it.
+    let stem = std.path.with_extension(filename, "")?
+    std.sys.Stdio.write_out("$stem\n")?
+
+    // `relative` goes from a base directory to a target.
+    let r1 = std.path.relative("a/b", "a/b/t/file")
+    std.sys.Stdio.write_out("$r1\n")?
+    let r2 = std.path.relative("a/b", "a/c/t/file")
+    std.sys.Stdio.write_out("$r2\n")?
+}

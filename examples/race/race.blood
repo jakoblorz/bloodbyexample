@@ -1,0 +1,33 @@
+// `race` keeps the first result and cancels the other
+// arms. `race_ok` waits for the first success, raising
+// the first error if every arm fails.
+
+namespace race
+
+@derive(Copy)
+struct Boom { n: u64 }
+
+fn first() -> u64 needs { std.tasks.Tasks } {
+    race { 1, 2 }
+}
+
+fn first_ok() -> u64 needs { std.tasks.Tasks } fails { Boom } {
+    race_ok {
+        { fail Boom { n: 1 } },
+        41,
+    }
+}
+
+pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError } {
+    provide { std.tasks.Tasks.Deterministic } {
+
+        // `Deterministic` runs the first arm first, so
+        // `race` prints `1`.
+        let n = first()
+        std.sys.Stdio.write_out("race: $n\n")?
+
+        // `race_ok` skips the failure; `41` wins.
+        let m = first_ok() ?? 0
+        std.sys.Stdio.write_out("race_ok: $m\n")?
+    }
+}

@@ -1,0 +1,64 @@
+// `@derive(http.Api)` on a `service` builds the
+// router; a `layer` answers the calls.
+
+namespace http_server
+
+@derive(std.Json, Eq, Show)
+struct Note { id: u64, text: str }
+
+@derive(std.Json)
+struct Note.Draft { text: str }
+
+// Routes are methods. Path params, bodies, and status
+// codes live on attributes.
+@derive(http.Api)
+service Notes {
+    @http.get(path: "/notes")
+    fn list() -> Vec<Note>
+
+    @http.get(path: "/notes/{id}")
+    fn get(id: u64) -> Note fails { std.NotFound }
+
+    @http.post(path: "/notes", status: 201)
+    @http.body(note)
+    fn add(note: Note.Draft) -> Note
+}
+
+// `Notes.Memory` keeps notes in a mutex. Tests can use
+// `http.Call.Loopback` instead of a socket.
+layer Notes.Memory: Notes {
+    let notes: std.sync.Shared<std.sync.Mutex<Vec<Note>>> =
+        std.sync.Shared.new_mutex<Vec<Note>>([])
+
+    fn list() -> Vec<Note> {
+        std.sync.Shared.with_mutex(notes, { ns => ns.clone() })
+    }
+
+    fn get(id: u64) -> Note fails { std.NotFound } {
+        let found = std.sync.Shared.with_mutex(
+            notes,
+            { ns => ns.find({ n => n.id == id }) }
+        )
+        found ?? fail std.NotFound {}
+    }
+
+    fn add(note: Note.Draft) -> Note {
+        std.sync.Shared.with_mutex(notes, { mut ns =>
+            let made = Note {
+                id: ns.len() + 1,
+                text: note.text.clone()
+            }
+            ns.push(made.clone())
+            made
+        })
+    }
+}
+
+// Serve on `127.0.0.1`: provide Host, the layer, and the
+// generated `Notes.Http.App`.
+pub fn main() fails { std.sys.IoError, http.RouteConflict } {
+    provide { std.sys.Host, Notes.Memory, Notes.Http.App } {
+        std.sys.Stdio.eprintln("http://localhost:8080/notes")
+        http.serve(8080)?
+    }
+}
