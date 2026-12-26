@@ -65,13 +65,12 @@
       }
       .codes .k { color: #9a3140; }
       .codes .s { color: #a8946a; }
-      .codes .copy {
+      .codes .c1 { color: #5a5854; font-style: italic; }
+      .codes .listing {
         position: absolute;
-        left: 468px;
+        left: 440px;
+        top: -36px;
       }
-      .codes .copy:nth-child(1) { top: -12px; opacity: 0.82; }
-      .codes .copy:nth-child(2) { top: 188px; opacity: 1; }
-      .codes .copy:nth-child(3) { top: 388px; opacity: 0.78; }
       .title {
         position: absolute;
         left: 72px;
@@ -100,26 +99,27 @@
   <body>
     <div class="card">
       <div class="codes" aria-hidden="true">
-        <div class="copy">namespace hello
+        <div class="listing"><span class="c1">// Our first program prints the classic</span>
+<span class="c1">// "hello world" message.</span>
 
-pub fn main()
+<span class="k">namespace</span> hello
+
+<span class="k">fn</span> greet(name: str) -&gt; str {
+    <span class="s">"hello $name\n"</span>
+}
+
+<span class="k">pub fn</span> main()
     <span class="k">needs</span> { std.sys.Stdio }
     <span class="k">fails</span> { std.sys.IoError } {
     std.sys.Stdio.write_out(<span class="s">"hello world\n"</span>)?
-}</div>
-        <div class="copy">namespace hello
+    std.sys.Stdio.write_out(greet(<span class="s">"blood"</span>))?
 
-pub fn main()
-    <span class="k">needs</span> { std.sys.Stdio }
-    <span class="k">fails</span> { std.sys.IoError } {
-    std.sys.Stdio.write_out(<span class="s">"hello world\n"</span>)?
-}</div>
-        <div class="copy">namespace hello
-
-pub fn main()
-    <span class="k">needs</span> { std.sys.Stdio }
-    <span class="k">fails</span> { std.sys.IoError } {
-    std.sys.Stdio.write_out(<span class="s">"hello world\n"</span>)?
+    <span class="k">let</span> times: u64 = 3
+    <span class="k">let</span> i: u64 = 0
+    <span class="k">while</span> i &lt; times {
+        std.sys.Stdio.write_out(greet(<span class="s">"world"</span>))?
+        i += 1
+    }
 }</div>
       </div>
       <div class="title">
