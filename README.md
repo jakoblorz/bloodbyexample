@@ -12,7 +12,8 @@ through annotated example programs, in the style of
 - `templates/`: HTML templates, CSS, JS, and images.
 - `tools/`: the build tools, written in Blood:
   - `generate` renders the examples into `public/`.
-  - `measure` checks that code lines fit the page.
+  - `lint` checks that code lines fit the page and that each example's
+    `.sh` session still matches live output (comments stripped).
   - `serve` serves `public/` locally.
 
 `public/` is generated and not committed.
@@ -23,7 +24,7 @@ Requires `blood` on your `PATH` ([install](https://blood-lang.org));
 tested with v0.0.23.
 
 ```console
-$ tools/measure
+$ tools/lint
 $ tools/generate
 $ tools/serve        # http://127.0.0.1:8000, set PORT to change
 ```

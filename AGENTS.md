@@ -11,8 +11,10 @@ is a small, runnable program whose comments become the page text.
   lowercased, with spaces and `/` turned into `-`.
 - `examples/<slug>/<slug>.sh`: the shell session shown under the code: the
   `$ blood run ...` line and its exact output.
-- `tools/generate` builds `public/`; `tools/measure` fails on code lines wider
-  than 68 columns (comment lines are exempt).
+- `tools/generate` builds `public/`; `tools/lint` fails on code lines wider
+  than 68 columns (`//` comment lines are exempt) and replays each `.sh`
+  session to check that live output still matches (`#` comment lines are
+  stripped before comparison).
 
 ## Order
 
@@ -48,8 +50,9 @@ after everything it uses, and keep its section in `examples.txt` up to date.
 - Output must be deterministic. Provide `std.sys.MemFs`, `std.sys.Clock.Fixed`,
   or `std.tasks.Tasks.Deterministic` instead of touching the host. Live
   network or disk code may appear, but `main` should run offline.
-- Keep the `.sh` output exactly what `blood run` prints. After editing a page,
-  run it and update the `.sh` file.
+- Keep the `.sh` output exactly what the recorded `$` commands print. After
+  editing a page, run `tools/lint` and update the `.sh` if it reports a
+  mismatch.
 - Link related pages with `[text](slug)`; only link backwards unless the page
   is explicitly pointing ahead.
 
@@ -59,8 +62,9 @@ Everything lives in `.github/workflows/deploy.yml`. The site is a static
 Cloudflare Worker (`wrangler.jsonc`) that serves `public/`.
 
 - **Build (every run except a closed PR):** install Blood with
-  `.github/actions/setup-blood` (pinned version), then run `tools/measure`
-  and `tools/generate`. A too-wide code line or a missing example fails the run.
+  `.github/actions/setup-blood` (pinned version), then run `tools/lint`
+  and `tools/generate`. A too-wide code line, a missing example, or a
+  `.sh` session that no longer matches live output fails the run.
 - **Push to `main`, or a manual run on `main`:** `wrangler deploy` publishes
   the Worker to production. On those runs, the build job also uses the
   `production` GitHub environment. GitHub creates a deployment for each run

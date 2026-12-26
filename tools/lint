@@ -1,0 +1,2 @@
+#!/usr/bin/env bash
+exec blood run tools/lint.blood -- "$@"
