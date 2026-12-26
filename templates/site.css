@@ -171,7 +171,8 @@ h2 a:hover, h2 a:focus-visible {
   color: var(--bs-red);
   text-decoration: none;
 }
-div.example {
+div.example,
+div#intro {
   width: 1020px;
   max-width: calc(100% - 32px);
   margin-left: auto;
@@ -199,21 +200,21 @@ p.footer a, p.footer a:visited {
 p.footer a:hover, p.footer a:focus-visible {
   color: #e6e6e6;
 }
-div#intro {
-  width: 520px;
-  max-width: calc(100% - 32px);
-  margin-left: auto;
-  margin-right: auto;
-  margin-bottom: 120px;
-}
 div#intro p {
   padding-top: 18px;
 }
+div#intro p:not(.footer) {
+  max-width: 520px;
+}
 div#intro ul {
   padding-top: 20px;
+  column-width: 280px;
+  column-count: 2;
+  column-gap: 60px;
 }
 div#intro li {
   line-height: 1.75;
+  break-inside: avoid;
 }
 table td {
   border: 0;
