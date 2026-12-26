@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<!-- Source for templates/og.jpg. Serve this directory and screenshot at 1200x630. -->
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <title>Blood by Example</title>
+    <style>
+      @font-face {
+        font-family: "OpenMono Cond";
+        src: url("openmono-cond-500.woff2") format("woff2");
+        font-weight: 500;
+        font-style: normal;
+      }
+      @font-face {
+        font-family: "OpenMono Kinky";
+        src: url("openmono-kinky-400.woff2") format("woff2");
+        font-weight: 400;
+        font-style: normal;
+      }
+      html, body {
+        margin: 0;
+        width: 1200px;
+        height: 630px;
+        overflow: hidden;
+        background: #0a0a0a;
+      }
+      .card {
+        position: relative;
+        width: 1200px;
+        height: 630px;
+        background: #0a0a0a;
+        color-scheme: dark;
+        -webkit-font-smoothing: antialiased;
+        -moz-osx-font-smoothing: grayscale;
+      }
+      .codes {
+        position: absolute;
+        inset: 0;
+        font-family: "OpenMono Kinky", ui-monospace, monospace;
+        font-size: 17px;
+        line-height: 1.42;
+        font-variant-ligatures: contextual common-ligatures;
+        font-feature-settings: "calt" 1;
+        color: #6c6a66;
+        white-space: pre;
+        user-select: none;
+      }
+      .codes .k { color: #9a3140; }
+      .codes .s { color: #a8946a; }
+      .codes .copy {
+        position: absolute;
+        left: 488px;
+      }
+      .codes .copy:nth-child(1) { top: -18px; opacity: 0.85; }
+      .codes .copy:nth-child(2) { top: 196px; opacity: 0.9; }
+      .codes .copy:nth-child(3) { top: 410px; opacity: 0.82; }
+      .title {
+        position: absolute;
+        left: 72px;
+        top: 186px;
+        z-index: 2;
+        font-family: "OpenMono Cond", ui-monospace, monospace;
+        font-weight: 500;
+        font-size: 100px;
+        line-height: 1.22;
+        letter-spacing: 0.01em;
+        color: #f2f2f2;
+        font-variant-ligatures: none;
+        font-feature-settings: "calt" 0;
+      }
+      .title .line2 {
+        display: flex;
+        align-items: center;
+        gap: 22px;
+      }
+      .drop {
+        width: 38px;
+        height: 52px;
+        flex: none;
+        margin-top: 6px;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="card">
+      <div class="codes" aria-hidden="true">
+        <div class="copy">namespace hello
+
+pub fn main()
+    <span class="k">needs</span> { std.sys.Stdio }
+    <span class="k">fails</span> { std.sys.IoError } {
+    std.sys.Stdio.write_out(<span class="s">"hello world\n"</span>)?
+}</div>
+        <div class="copy">namespace hello
+
+pub fn main()
+    <span class="k">needs</span> { std.sys.Stdio }
+    <span class="k">fails</span> { std.sys.IoError } {
+    std.sys.Stdio.write_out(<span class="s">"hello world\n"</span>)?
+}</div>
+        <div class="copy">namespace hello
+
+pub fn main()
+    <span class="k">needs</span> { std.sys.Stdio }
+    <span class="k">fails</span> { std.sys.IoError } {
+    std.sys.Stdio.write_out(<span class="s">"hello world\n"</span>)?
+}</div>
+      </div>
+      <div class="title">
+        <div>Blood by</div>
+        <div class="line2">
+          Example
+          <svg class="drop" viewBox="0 0 80 104" aria-hidden="true">
+            <circle cx="40" cy="72" r="26" fill="#dc1f3a"/>
+            <path fill="#dc1f3a" d="M40 4 L16 62 L64 62 Z"/>
+            <ellipse fill="#ff6b7a" cx="48" cy="78" rx="7" ry="9" opacity="0.4"/>
+          </svg>
+        </div>
+      </div>
+    </div>
+  </body>
+</html>
