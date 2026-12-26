@@ -43,7 +43,7 @@ table {
 }
 
 
-/* Fonts (OpenMono, SIL OFL 1.1; see OPENMONO-OFL.txt) */
+/* Fonts (OpenMono & Anton, SIL OFL 1.1; see OPENMONO-OFL.txt, ANTON-OFL.txt) */
 @font-face {
   font-family: "OpenMono Kinky";
   src: url("openmono-kinky-400.woff2") format("woff2");
@@ -73,6 +73,13 @@ table {
   font-display: swap;
 }
 @font-face {
+  font-family: "Anton";
+  src: url("anton.woff2") format("woff2");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
   font-family: "OpenMono Kinky Fallback";
   src: local("Menlo"), local("Consolas"), local("DejaVu Sans Mono"), local("Courier New");
   size-adjust: 99.66%;
@@ -88,12 +95,21 @@ table {
   descent-override: 24%;
   line-gap-override: 0%;
 }
+@font-face {
+  font-family: "Anton Fallback";
+  src: local("Impact"), local("Haettenschweiler"), local("Arial Narrow Bold");
+  size-adjust: 98.9%;
+  ascent-override: 98%;
+  descent-override: 18%;
+  line-gap-override: 0%;
+}
 
 
 /* Tokens from blood-lang.org */
 :root {
   --bs-text: "OpenMono Kinky", "OpenMono Kinky Fallback", ui-monospace, "SF Mono", Menlo, monospace;
   --bs-cond: "OpenMono Cond", "OpenMono Cond Fallback", "OpenMono Kinky", ui-monospace, monospace;
+  --bs-wordmark: "Anton", "Anton Fallback", Impact, "Arial Narrow Bold", sans-serif;
   --bs-ground: #0a0a0a;
   --bs-surface: #131211;
   --bs-surface-2: #161618;
@@ -170,6 +186,69 @@ h2 a, h2 a:visited {
 h2 a:hover, h2 a:focus-visible {
   color: var(--bs-red);
   text-decoration: none;
+}
+.ink-defs {
+  position: absolute;
+  width: 0;
+  height: 0;
+  pointer-events: none;
+}
+h2.intro-title {
+  margin-top: 44px;
+  margin-bottom: 4px;
+  line-height: 1;
+}
+h2.intro-title a.intro-lockup {
+  --bs-cap: 38px;
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 10px 14px;
+  color: inherit;
+  text-decoration: none;
+}
+.blood-lockup {
+  display: inline-flex;
+  align-items: flex-start;
+  height: var(--bs-cap);
+  color: var(--bs-red);
+  transition: color 0.16s ease;
+  -webkit-user-select: none;
+  user-select: none;
+}
+.blood-lockup svg {
+  display: block;
+  flex: none;
+  width: auto;
+  overflow: visible;
+  filter: url(#bs-ink);
+}
+.blood-lockup-drop {
+  height: var(--bs-cap);
+  aspect-ratio: 316 / 450.54;
+  margin-right: calc(var(--bs-cap) * 0.2);
+}
+.blood-lockup-word {
+  height: var(--bs-cap);
+  aspect-ratio: 969.9711443942965 / 347.19;
+  font-family: var(--bs-wordmark);
+}
+.intro-title-rest {
+  font-family: var(--bs-cond);
+  font-weight: 500;
+  font-size: 32px;
+  line-height: 1;
+  letter-spacing: 0.01em;
+  color: #f2f2f2;
+  transition: color 0.16s ease;
+}
+h2.intro-title a.intro-lockup:hover .blood-lockup,
+h2.intro-title a.intro-lockup:focus-visible .blood-lockup {
+  color: #f23652;
+}
+h2.intro-title a.intro-lockup:hover .intro-title-rest,
+h2.intro-title a.intro-lockup:focus-visible .intro-title-rest {
+  color: #fff;
 }
 div.example,
 div#intro {

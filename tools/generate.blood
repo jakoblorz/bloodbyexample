@@ -626,6 +626,7 @@ fn generate(site: str)
         "clipboard.png", "og.jpg",
         "openmono-kinky-400.woff2", "openmono-kinky-400i.woff2",
         "openmono-brand-500.woff2", "openmono-cond-500.woff2",
+        "anton.woff2",
     ]
     for name in assets {
         write_file(
