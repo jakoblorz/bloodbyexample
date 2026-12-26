@@ -1,0 +1,43 @@
+// `try` / `catch` handle failures as values; `??` is
+// the one-line default. Catch in `main` if you'd
+// rather print a message than `blood failure:`.
+
+namespace try_and_catch
+
+@derive(Copy, Show)
+pub struct TooBig {
+    n: u64
+}
+
+fn checked(n: u64) -> u64 fails { TooBig } {
+    if n > 100 {
+        fail TooBig { n }
+    } else {
+        n
+    }
+}
+
+// `try { .. } catch { TooBig { .. } => v }` handles one
+// error type; `??` is the same default without naming it.
+fn use(x: u64) -> u64 {
+    let a = try { checked(x)? } catch { TooBig { .. } => 100 }
+    a + (checked(x) ?? 100)
+}
+
+// A last `e =>` arm catches what remains. `main` can
+// return a `u8` exit status.
+pub fn main() -> u8
+    needs { std.sys.Stdio }
+    fails { std.sys.IoError } {
+    std.sys.Stdio.write_out("${use(50)}\n")?
+    std.sys.Stdio.write_out("${use(200)}\n")?
+    try {
+        let _ = checked(200)?
+        0
+    } catch {
+        e => {
+            std.sys.Stdio.eprintln("app: $e")
+            1
+        }
+    }
+}

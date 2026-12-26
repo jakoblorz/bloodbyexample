@@ -1,6 +1,6 @@
 $ blood run strings.blood
 hello blood
-hi ana
+blood has 5 letters
 len: 5
 byte: 104
 starts: true

@@ -1,0 +1,41 @@
+// A _task_ is concurrent work. Functions that `fork`,
+// `all`, `race`, or `scope` need `std.tasks.Tasks`;
+// `main` provides a scheduler.
+
+namespace tasks
+
+fn f(from: str) needs { std.sys.Stdio } fails { std.sys.IoError } {
+    for i in 0..3 {
+        std.sys.Stdio.write_out("$from : $i\n")?
+    }
+}
+
+pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError } {
+    // `PoolTasks` uses OS threads. `Tasks.Deterministic`
+    // keeps this page's output fixed.
+    provide { std.tasks.Tasks.Deterministic } {
+
+        // Call `f` the usual way, synchronously.
+        f("direct")?
+
+        // `all` runs the arms and joins them into a tuple
+        // when every arm finishes.
+        let _ = all {
+            f("task")?,
+            std.sys.Stdio.write_out("going\n")?,
+        }
+
+        // `fork` starts a task; `Task.join` waits for it.
+        // `scope` joins any leftover handles on exit.
+        scope {
+            let t = fork { 41u64 + 1 }
+            let n = match std.tasks.Task.join(move t) {
+                .Ok(v) => v,
+                .Err(_) => 0,
+            }
+            std.sys.Stdio.write_out("fork : $n\n")?
+        }
+
+        std.sys.Stdio.write_out("done\n")?
+    }
+}

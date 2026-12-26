@@ -1,0 +1,40 @@
+// Reading and writing files are basic tasks. First
+// we'll look at some examples of reading files with
+// `std.sys.Fs`.
+
+namespace reading_files
+
+pub fn main()
+    needs { std.sys.Stdio }
+    fails { std.sys.IoError, std.Malformed } {
+    provide { std.sys.MemFs } {
+
+        // `MemFs` keeps this example off disk. The same
+        // `Fs` calls work against the host. Read a whole
+        // file into a string with `read_text`.
+        std.sys.write_text("/dat", "hello\ngo\n")?
+        let dat = std.sys.Fs.read_text("/dat")?
+        std.sys.Stdio.write_out(dat)?
+
+        // For byte-level reads, `open` gives you a descriptor.
+        let fd = std.sys.Fs.open(
+            "/dat",
+            std.sys.OpenHow.Read
+        )?
+
+        // Close it on every exit.
+        defer std.sys.Fs.close_quiet(move fd)
+
+        // `read_at` copies up to `len` bytes from an offset.
+        let buf = std.bytes.Bytes.new()
+        let n1 = std.sys.Fs.read_at(fd, 0, 5, mut buf)?
+        let s1 = buf.to_str()?
+        std.sys.Stdio.write_out("$n1 bytes: $s1\n")?
+
+        // Read two bytes at offset 6 (`go`).
+        buf.clear()
+        let n2 = std.sys.Fs.read_at(fd, 6, 2, mut buf)?
+        let s2 = buf.to_str()?
+        std.sys.Stdio.write_out("$n2 bytes @ 6: $s2\n")?
+    }
+}

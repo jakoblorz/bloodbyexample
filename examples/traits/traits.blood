@@ -1,0 +1,74 @@
+// _Traits_ name methods a type must implement. A type
+// implements a trait explicitly with
+// `impl Trait for Type`.
+
+namespace traits
+
+// A trait method names its receiver as `s: Self`.
+pub trait Geometry {
+    fn area(s: Self) -> u64
+    fn perim(s: Self) -> u64
+}
+
+// `@derive(Copy, Eq, Show)` writes copy, `==`, and text.
+// `.clone()` is built in; never derive or implement it.
+@derive(Copy, Eq, Show)
+pub struct Rect {
+    w: u64
+    h: u64
+}
+
+@derive(Copy, Eq, Show)
+pub struct Circle {
+    r: u64
+}
+
+// Implementing the methods alone isn't enough; you
+// still need the `impl` block.
+impl Geometry for Rect {
+    fn area(s: Self) -> u64 {
+        s.w * s.h
+    }
+    fn perim(s: Self) -> u64 {
+        2 * s.w + 2 * s.h
+    }
+}
+
+// Here's integer pi: a radius of 5 has area 75.
+impl Geometry for Circle {
+    fn area(s: Self) -> u64 {
+        3 * s.r * s.r
+    }
+    fn perim(s: Self) -> u64 {
+        2 * 3 * s.r
+    }
+}
+
+// Generic functions can require traits. `==` uses
+// `std.Eq`; ordering uses `std.Ord`.
+fn measure<T: Geometry + std.Show>(g: T) -> str {
+    let a = g.area()
+    let p = g.perim()
+    "$g\n$a\n$p\n"
+}
+
+// `Ord` is a separate derive needed for `<`.
+@derive(Copy, Eq, Ord, Show)
+pub struct Rank {
+    n: u64
+}
+
+pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError } {
+    let r = Rect { w: 3, h: 4 }
+    let c = Circle { r: 5 }
+    std.sys.Stdio.write_out(measure(r))?
+    std.sys.Stdio.write_out(measure(c))?
+
+    // `==` is available because `Rect` derives `Eq`.
+    std.sys.Stdio.write_out("equal: ${r == r}\n")?
+
+    // `<` is available because `Rank` derives `Ord`.
+    let lo = Rank { n: 1 }
+    let hi = Rank { n: 2 }
+    std.sys.Stdio.write_out("ordered: ${lo < hi}\n")?
+}

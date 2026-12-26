@@ -1,0 +1,48 @@
+// Blood offers extensive support for dates, RFC 3339
+// timestamps, and durations; here are some examples.
+
+namespace time
+
+pub fn main()
+    needs { std.sys.Stdio }
+    fails { std.sys.IoError, std.Malformed, std.Overflow } {
+
+    // We'll build a date. Month and day are refined
+    // integers; widen with `to_u64` to print.
+    let then = std.time.date(
+        2026,
+        std.time.Month(1),
+        std.time.Day(1)
+    )?
+    std.sys.Stdio.write_out("${std.time.format_date(then)}\n")?
+
+    // Print year, month name, day, and weekday.
+    std.sys.Stdio.write_out("${then.year}\n")?
+    std.sys.Stdio.write_out("${std.time.month_long(then.month)}\n")?
+    std.sys.Stdio.write_out("${then.day.to_u64()}\n")?
+    let wd = std.time.weekday(then)
+    std.sys.Stdio.write_out("${std.time.weekday_long(wd)}\n")?
+
+    // Parse an RFC 3339 instant and format it in UTC.
+    let ts = std.time.parse_rfc3339("2026-01-01T20:34:58Z")?
+    let utc = std.time.utc(ts)
+    std.sys.Stdio.write_out(
+        "${std.time.format_datetime_utc(utc)}\n"
+    )?
+
+    // Print hour, minute, and second in UTC.
+    std.sys.Stdio.write_out("${utc.time.hour.to_u64()}\n")?
+    std.sys.Stdio.write_out("${utc.time.minute.to_u64()}\n")?
+    std.sys.Stdio.write_out("${utc.time.second.to_u64()}\n")?
+
+    // A duration of 3600 seconds; you can add it to `ts`.
+    let hour = std.time.seconds(3600)
+    std.sys.Stdio.write_out("${hour.ns}\n")?
+    let later = std.time.add(ts, hour)?
+    std.sys.Stdio.write_out("${std.time.format_rfc3339(later)}\n")?
+
+    // `Clock.Fixed` makes `now` the Unix epoch.
+    provide { std.sys.Clock.Fixed } {
+        std.sys.Stdio.write_out("${std.time.wall_ns()}\n")?
+    }
+}

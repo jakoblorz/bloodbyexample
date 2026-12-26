@@ -1,0 +1,33 @@
+// Blood provides support for
+// [base64 encoding/decoding](https://en.wikipedia.org/wiki/Base64)
+// in `std.enc`.
+
+namespace encoding
+
+pub fn main()
+    needs { std.sys.Stdio }
+    fails { std.sys.IoError, std.Malformed } {
+
+    // The string we'll encode and decode.
+    let data = "abc123!?$*&()'-=@~"
+
+    // `Standard` is RFC 4648 (`+`, `/`, `=` padding).
+    // `base64_str` encodes; a `str` borrows as `[u8]`.
+    let enc = std.enc.base64_str(data, .Standard)
+    std.sys.Stdio.write_out("$enc\n")?
+
+    // `base64_decode_vec` returns owned bytes or fails
+    // `Malformed`.
+    let dec = std.enc.base64_decode_vec(enc, .Standard)?
+    let text = std.bytes.to_str(dec)?
+    std.sys.Stdio.write_out("$text\n")?
+    std.sys.Stdio.write_out("\n")?
+
+    // `Url` is the URL-safe alphabet (`-`, `_`).
+    // No-pad variants skip the `=` padding.
+    let u_enc = std.enc.base64_str(data, .Url)
+    std.sys.Stdio.write_out("$u_enc\n")?
+    let u_dec = std.enc.base64_decode_vec(u_enc, .Url)?
+    let u_text = std.bytes.to_str(u_dec)?
+    std.sys.Stdio.write_out("$u_text\n")?
+}

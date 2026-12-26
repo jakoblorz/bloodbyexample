@@ -1,24 +1,84 @@
+# Basics
 Hello World
 Values
 Variables
 Constants
 If/Else
-Match
 Looping
-Arrays
-Slices
-Vec
-Maps
-Sets
+Match
 Functions
 Tuples
-Closures
 Recursion
 Stateful Loop
-Iteration
-Ownership
-Views
+
+# Collections and text
+Arrays
+Vec
+Slices
+Closures
+Maps
+Sets
 Strings
 Bytes
+Iteration
+
+# Types
 Structs
 Methods
+Enums
+Option
+Result
+Traits
+Derive
+Generics
+
+# Errors
+Failures
+Custom Errors
+Try and Catch
+Defer
+Exit
+
+# Blood core
+Ownership
+Views
+Refinement Types
+Effects
+Provide
+
+# Testing
+Testing
+Property Tests
+
+# Standard library
+Number Parsing
+Regular Expressions
+URL Parsing
+Base64 Encoding
+JSON
+Time
+Logging
+
+# Programs and files
+Command-Line Arguments
+Environment Variables
+Command-Line Flags
+Reading Files
+Writing Files
+Line Filters
+File Paths
+Directories
+Temporary Files and Directories
+
+# Concurrency
+Tasks
+Scope
+Channels
+Atomic Counters
+Mutexes
+Race
+
+# Networking and performance
+HTTP Client
+HTTP Server
+SIMD

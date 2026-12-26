@@ -1,0 +1,22 @@
+// A _line filter_ is a common type of program that
+// reads stdin, processes it, and prints a derived
+// result to stdout. This one uppercases its input.
+
+namespace line_filters
+
+pub fn main()
+    needs { std.sys.Stdio }
+    fails { std.sys.IoError, std.Malformed } {
+    // Read stdin into a `Bytes` buffer, then decode it
+    // as UTF-8.
+    let buf = std.sys.Stdio.read_all_bytes(std.u64.MAX)?
+    let text = buf.to_str()?
+
+    // Split lines on `\n` (dropping a leading `\r`).
+    let lines = std.text.lines(text)
+    for line in lines {
+        // `std.text.upper` maps each line to uppercase.
+        let ucl = std.text.upper(line)
+        std.sys.Stdio.write_out("$ucl\n")?
+    }
+}

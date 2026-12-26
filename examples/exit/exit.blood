@@ -1,0 +1,9 @@
+// Return a `u8` from `main` for the exit status.
+// `defer`s still run on `return`; traps skip them.
+// Uncaught failures print `blood failure:` and exit 1.
+
+namespace exit
+
+pub fn main() -> u8 {
+    3
+}

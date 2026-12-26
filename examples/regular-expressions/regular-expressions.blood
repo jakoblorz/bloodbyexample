@@ -1,0 +1,44 @@
+// Blood offers [regular expressions](https://en.wikipedia.org/wiki/Regular_expression)
+// through the `regex` package, and literal substring
+// checks on `str`.
+
+namespace regular_expressions
+
+pub fn main()
+    needs { std.sys.Stdio }
+    fails { std.sys.IoError, std.NotFound, regex.Refused } {
+
+    // `contains` and `find` are literal substring checks.
+    let s = "peach punch pinch"
+    let has = s.contains("peach")
+    std.sys.Stdio.write_out("$has\n")?
+    let at = s.find("punch")?
+    std.sys.Stdio.write_out("$at\n")?
+
+    // Compile the pattern once, then search with it.
+    let re = regex.Matcher.compile(
+        "p([a-z]+)ch",
+        regex.CompileOptions {}
+    )?
+
+    // `is_match` is true if the pattern matches anywhere.
+    let peach = regex.is_match(re, "peach")
+    std.sys.Stdio.write_out("$peach\n")?
+    let pear = regex.is_match(re, "pear")
+    std.sys.Stdio.write_out("$pear\n")?
+
+    // `find` returns the first match as a byte span.
+    let hay = "peach punch"
+    if regex.find(re, hay) is .Some(sp) {
+        std.sys.Stdio.write_out("${hay[sp.lo..sp.hi]}\n")?
+        std.sys.Stdio.write_out("${sp.lo}..${sp.hi}\n")?
+    }
+
+    // `captures` includes group 0 and each `(...)` group.
+    if re.captures(hay) is .Some(c) {
+        let whole = c.text(hay, 0) ?? ""
+        std.sys.Stdio.write_out("$whole\n")?
+        let inner = c.text(hay, 1) ?? ""
+        std.sys.Stdio.write_out("$inner\n")?
+    }
+}

@@ -1,0 +1,44 @@
+// [_Command-line flags_](https://en.wikipedia.org/wiki/Command-line_interface#Command-line_option)
+// are named options. `@derive(cli.Command)` builds a
+// parser, defaults, and help from a struct.
+
+namespace flags
+
+/// Greet each name a given number of times.
+@derive(cli.Command)
+pub struct Greet {
+    /// How many times to greet
+    @cli.Command(short: "n", default: "1")
+    count: u64,
+    /// Who to greet
+    @cli.Command(positional: true)
+    names: Vec<str>,
+}
+
+// `greet` prints `count` lines per name.
+pub fn greet(count: u64, names: Vec<str>)
+    needs { std.sys.Stdio }
+    fails { std.sys.IoError } {
+    for name in names {
+        for _ in 0..count {
+            std.sys.Stdio.write_out("hello, $name\n")?
+        }
+    }
+}
+
+// Parse argv (no program name) and greet. `--help`
+// prints usage and exits 0.
+pub fn run(args: Vec<str>) -> u8 needs { std.sys.Stdio } {
+    try {
+        let g = cli.parse<Greet>(args)?
+        greet(g.count, g.names)?
+        0
+    } catch {
+        std.sys.IoError { .. } => 1,
+        u => cli.report(u),
+    }
+}
+
+pub fn main() -> u8 needs { std.sys.Env, std.sys.Stdio } {
+    run(std.os.args())
+}

@@ -1,0 +1,30 @@
+// Property tests draw input from a `std.Tape` and
+// check a rule for every value. If one fails, Blood
+// shrinks it and prints a `--replay` token.
+
+namespace pages
+
+// Rows fit in 25-row pages; a partial page still counts.
+pub fn page_count(rows: u64) -> u64 {
+    if rows == 0 { 0 } else { (rows - 1) / 25 + 1 }
+}
+
+pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError } {
+    std.sys.Stdio.write_out("${page_count(0)}\n")?
+    std.sys.Stdio.write_out("${page_count(25)}\n")?
+    std.sys.Stdio.write_out("${page_count(26)}\n")?
+}
+
+test "counts pages" {
+    assert page_count(0) == 0
+    assert page_count(1) == 1
+    assert page_count(25) == 1
+    assert page_count(26) == 2
+}
+
+// `(seed: u64, mut random: std.Tape)` runs seeds 0 to 7
+// on the VM. `pick(n)` draws from `0..n`.
+test "all rows fit" (seed: u64, mut random: std.Tape) {
+    let rows = random.pick(1000)
+    assert page_count(rows) * 25 >= rows
+}

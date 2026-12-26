@@ -1,0 +1,78 @@
+// Blood has several useful functions for working with
+// *directories* in the file system.
+
+namespace directories
+
+// Helper that creates an empty file.
+priv fn empty_file(path: str)
+    needs { std.sys.Fs }
+    fails { std.sys.IoError } {
+    std.sys.write_text(path, "")?
+}
+
+// `MemFs` does not sort `list`; sort for stable output.
+priv fn show_list(path: str, label: str)
+    needs { std.sys.Fs, std.sys.Stdio }
+    fails { std.sys.IoError } {
+    std.sys.Stdio.write_out("$label\n")?
+    let entries = std.sys.Fs.list(path)?
+    let lines: Vec<str> = []
+    for e in entries {
+        let d = e.kind is std.sys.FileKind.Dir
+        lines.push("${e.name} $d")
+    }
+    lines.sort()
+    for line in lines {
+        std.sys.Stdio.write_out("  $line\n")?
+    }
+}
+
+// Walk a directory tree recursively.
+priv fn visit(path: str)
+    needs { std.sys.Fs, std.sys.Stdio }
+    fails { std.sys.IoError } {
+    let st = std.sys.Fs.stat(path)?
+    let dir = st.kind is std.sys.FileKind.Dir
+    std.sys.Stdio.write_out("  $path $dir\n")?
+    if dir {
+        let entries = std.sys.Fs.list(path)?
+        let names: Vec<str> = []
+        for e in entries {
+            names.push(e.name.clone())
+        }
+        names.sort()
+        for name in names {
+            visit(std.path.join(path, name))?
+        }
+    }
+}
+
+pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError } {
+    provide { std.sys.MemFs } {
+
+        // Create a directory. `MemFs` starts with just `/`
+        // and `.`.
+        std.sys.Fs.create_dir("subdir")?
+
+        empty_file("subdir/file1")?
+
+        // `make_dir_all` creates parents too, like `mkdir -p`.
+        std.sys.Fs.make_dir_all("subdir/parent/child")?
+        empty_file("subdir/parent/file2")?
+        empty_file("subdir/parent/file3")?
+        empty_file("subdir/parent/child/file4")?
+
+        // `list` returns `DirEntry` values with `name` and `kind`.
+        show_list("subdir/parent", "Listing subdir/parent")?
+
+        // List a nested directory by path.
+        show_list(
+            "subdir/parent/child",
+            "Listing subdir/parent/child"
+        )?
+
+        // Walk the tree recursively, including subdirectories.
+        std.sys.Stdio.write_out("Visiting subdir\n")?
+        visit("subdir")?
+    }
+}

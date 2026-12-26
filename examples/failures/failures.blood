@@ -1,0 +1,62 @@
+// A fallible function names its error types in
+// `fails { E }` and raises them with `fail`. `?`
+// propagates; `??` supplies a default.
+
+namespace failures
+
+@derive(Copy, Show)
+pub struct TooBig {
+    n: u64
+}
+
+// `fail TooBig { n }` raises; `?` re-raises and `??` defaults.
+fn f(n: u64) -> u64 fails { TooBig } {
+    if n > 100 {
+        fail TooBig { n }
+    }
+    n + 3
+}
+
+// Error cases are enum variants; `fail .OutOfTea` infers
+// `TeaError` from the `fails` row.
+@derive(Copy, Show)
+pub enum TeaError {
+    OutOfTea
+    Power
+}
+
+fn make_tea(arg: u64) fails { TeaError } {
+    if arg == 2 {
+        fail .OutOfTea
+    } else if arg == 4 {
+        fail .Power
+    }
+}
+
+pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError } {
+    for n in [7u64, 200u64] {
+        let msg = try {
+            let r = f(n)?
+            "f worked: $r"
+        } catch {
+            e => "f failed: $e"
+        }
+        std.sys.Stdio.write_out("$msg\n")?
+    }
+
+    // `??` is right-associative: it replaces any failure
+    // with a default.
+    let d = f(200) ?? 0
+    std.sys.Stdio.write_out("default $d\n")?
+
+    for i in 0..5 {
+        let msg = try {
+            make_tea(i)?
+            "Tea is ready!"
+        } catch {
+            TeaError.OutOfTea => "We should buy new tea!",
+            TeaError.Power => "Now it is dark.",
+        }
+        std.sys.Stdio.write_out("$msg\n")?
+    }
+}

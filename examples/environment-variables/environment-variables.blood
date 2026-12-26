@@ -1,0 +1,21 @@
+// [Environment variables](https://en.wikipedia.org/wiki/Environment_variable)
+// are a universal way to configure programs at run
+// time. This example reads named keys.
+
+namespace env
+
+pub fn main()
+    needs { std.sys.Env, std.sys.Stdio }
+    fails { std.sys.IoError } {
+    // `Env.var` returns `Option<str>`: `.None` when
+    // unset or not valid UTF-8.
+    if std.sys.Env.var("FOO") is .Some(v) {
+        std.sys.Stdio.write_out("FOO: $v\n")?
+    } else {
+        std.sys.Stdio.write_out("FOO not set\n")?
+    }
+
+    // `??` supplies a default when the variable is unset.
+    let bar = std.sys.Env.var("BAR") ?? "not set"
+    std.sys.Stdio.write_out("BAR: $bar\n")?
+}

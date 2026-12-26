@@ -1,0 +1,38 @@
+// Writing files follows similar patterns to the ones
+// we saw earlier for [reading](reading-files).
+
+namespace writing_files
+
+pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError } {
+    provide { std.sys.MemFs } {
+
+        // You can dump a string with `write_text`; use
+        // `Fs.write` for bytes.
+        std.sys.write_text("/dat1", "hello\nblood\n")?
+
+        // Open a file with `OpenHow.Truncate` to replace it.
+        let fd = std.sys.Fs.open(
+            "/dat2",
+            std.sys.OpenHow.Truncate
+        )?
+
+        // Defer a close right after you open the file.
+        defer std.sys.Fs.close_quiet(move fd)
+
+        // `write_all` writes every byte; a `str` borrows as `[u8]`.
+        let some = "some\n"
+        std.sys.Fs.write_all(fd, some)?
+        std.sys.Stdio.write_out("wrote ${some.len()} bytes\n")?
+
+        let writes = "writes\n"
+        std.sys.Fs.write_all(fd, writes)?
+        std.sys.Stdio.write_out("wrote ${writes.len()} bytes\n")?
+
+        // `sync` flushes writes to stable storage.
+        std.sys.Fs.sync(fd, std.os.SyncMode.Stable)?
+
+        let extra = "buffered\n"
+        std.sys.Fs.write_all(fd, extra)?
+        std.sys.Stdio.write_out("wrote ${extra.len()} bytes\n")?
+    }
+}

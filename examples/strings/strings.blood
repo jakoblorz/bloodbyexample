@@ -4,17 +4,13 @@
 
 namespace strings
 
-// A tiny struct so `"${user.name}"` reads a field.
-struct User { name: str }
-
 pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError } {
 
-    // `$name` interpolates a variable; `${user.name}`
-    // handles fields and expressions.
+    // `$name` interpolates a variable; `${...}` handles
+    // expressions.
     let name = "blood"
     std.sys.Stdio.write_out("hello $name\n")?
-    let user = User { name: "ana" }
-    std.sys.Stdio.write_out("hi ${user.name}\n")?
+    std.sys.Stdio.write_out("$name has ${name.len()} letters\n")?
 
     // Byte length, prefixes, and substring search.
     let s = "hello"

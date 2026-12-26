@@ -1,0 +1,53 @@
+// _Channels_ are the pipes that connect concurrent
+// tasks. You can send values from one task and
+// receive them in another.
+
+namespace channels
+
+pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError } {
+    provide { std.tasks.Tasks.Deterministic } {
+
+        // `Channel.new(cap)` is an MPMC FIFO; `0` is
+        // unbounded. Capacity 1 buffers one item.
+        let messages = std.sync.Channel.new<str>(1)
+
+        // Channel is linear: release it if a later
+        // `write_out` fails.
+        errdefer std.sync.Channel.release(move messages)
+
+        // Send `"ping"` from a new task. `.send` moves
+        // the item; you'll get a `Result` back.
+        scope {
+            let t = fork {
+                let _ = messages.send(move "ping")
+            }
+
+            // `.recv()` waits for an item or fails closed.
+            // Join before `?` so `t` is consumed.
+            let msg = messages.recv() ?? "closed"
+            let _ = std.tasks.Task.join(move t)
+            std.sys.Stdio.write_out("$msg\n")?
+        }
+
+        // `.try_send` / `.try_recv` do not wait.
+        match messages.try_send(move "7") {
+            .Ok(_) => std.sys.Stdio.write_out("sent 7\n")?,
+            .Err(_) => std.sys.Stdio.write_out("full\n")?,
+        }
+        match messages.try_recv() {
+            .Ok(v) => std.sys.Stdio.write_out("got $v\n")?,
+            .Err(_) => std.sys.Stdio.write_out("empty\n")?,
+        }
+        match messages.try_recv() {
+            .Ok(v) => std.sys.Stdio.write_out("got $v\n")?,
+            .Err(_) => std.sys.Stdio.write_out("empty\n")?,
+        }
+
+        // `Channel.close` wakes waiters; receiving from a
+        // closed empty channel gives `closed`.
+        std.sync.Channel.close(messages)
+        let end = messages.recv() ?? "closed"
+        std.sys.Stdio.write_out("$end\n")?
+        std.sync.Channel.release(move messages)
+    }
+}

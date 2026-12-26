@@ -1,0 +1,33 @@
+// `where` limits a type's values. Literals outside
+// the range won't compile: `quarter(13)` is rejected.
+
+namespace refinement
+
+type Month = u8 where self >= 1 && self <= 12
+
+// `match` is exhaustive: `Month` only holds 1 through 12.
+fn quarter(m: Month) -> str {
+    match m {
+        1 | 2 | 3 => "Q1"
+        4 | 5 | 6 => "Q2"
+        7 | 8 | 9 => "Q3"
+        10 | 11 | 12 => "Q4"
+    }
+}
+
+// `.check` validates a runtime `u8`, returning `.None`
+// instead of trapping.
+fn checked_quarter(n: u8) -> str {
+    match Month.check(n) {
+        .Some(m) => quarter(m)
+        .None => "none"
+    }
+}
+
+pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError } {
+    std.sys.Stdio.write_out("${quarter(1)}\n")?
+    std.sys.Stdio.write_out("${quarter(4)}\n")?
+    std.sys.Stdio.write_out("${quarter(7)}\n")?
+    std.sys.Stdio.write_out("${quarter(10)}\n")?
+    std.sys.Stdio.write_out("${checked_quarter(13)}\n")?
+}
