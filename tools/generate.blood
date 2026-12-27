@@ -723,6 +723,8 @@ struct Templates {
     example: str,
     not_found: str,
     footer: str,
+    ink: str,
+    lockup: str,
 }
 
 fn read_templates() -> Templates needs { std.sys.Fs } fails { std.sys.IoError, std.Malformed } {
@@ -731,6 +733,8 @@ fn read_templates() -> Templates needs { std.sys.Fs } fails { std.sys.IoError, s
         example: std.sys.Fs.read_text("templates/example.tmpl")?,
         not_found: std.sys.Fs.read_text("templates/404.tmpl")?,
         footer: std.sys.Fs.read_text("templates/footer.tmpl")?,
+        ink: std.sys.Fs.read_text("templates/ink.tmpl")?,
+        lockup: std.sys.Fs.read_text("templates/lockup.tmpl")?,
     }
 }
 
@@ -743,6 +747,8 @@ fn render_index(t: Templates, examples: Vec<Example>) -> str {
     let slots: Map<str, str> = Map.new()
     slots.insert("items", std.text.join(items, "\n"))
     slots.insert("footer", t.footer.clone())
+    slots.insert("ink", t.ink.clone())
+    slots.insert("lockup", t.lockup.clone())
     slots.insert("meta", render_meta(PageMeta {
         title: "Blood by Example",
         description: desc,
@@ -833,6 +839,8 @@ fn render_example(t: Templates, examples: Vec<Example>, at: u64) -> str {
     slots.insert("next", next)
     slots.insert("js", js)
     slots.insert("footer", t.footer.clone())
+    slots.insert("ink", t.ink.clone())
+    slots.insert("lockup", t.lockup.clone())
     slots.insert("meta", render_meta(PageMeta {
         title: title,
         description: desc,
@@ -888,6 +896,7 @@ fn generate(site: str)
         "clipboard.png", "og.jpg",
         "openmono-kinky-400.woff2", "openmono-kinky-400i.woff2",
         "openmono-brand-500.woff2", "openmono-cond-500.woff2",
+        "anton.woff2",
     ]
     for name in assets {
         write_file(
@@ -905,6 +914,8 @@ fn generate(site: str)
     }
     let slots: Map<str, str> = Map.new()
     slots.insert("footer", t.footer.clone())
+    slots.insert("ink", t.ink.clone())
+    slots.insert("lockup", t.lockup.clone())
     slots.insert("meta", render_meta(PageMeta {
         title: "Blood by Example: Not Found",
         description: "That page isn't on Blood by Example. Try the home page for the full list of examples.",
