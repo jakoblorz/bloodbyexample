@@ -202,6 +202,9 @@ h1.page-title {
   display: flex;
   flex-wrap: wrap;
   align-items: baseline;
+  /* The space after the colon; it disappears when the name
+     wraps onto its own line. */
+  column-gap: 1ch;
   margin-top: 44px;
   margin-bottom: 4px;
   font-size: 32px;
@@ -242,6 +245,9 @@ a.intro-lockup {
 }
 .blood-lockup-word text {
   font-family: var(--bs-wordmark);
+}
+.page-title-head {
+  white-space: nowrap;
 }
 .intro-title-rest,
 .page-title-name {
