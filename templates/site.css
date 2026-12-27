@@ -206,9 +206,10 @@ h2.intro-title {
   margin-bottom: 4px;
 }
 a.intro-lockup {
-  /* Drop + BLOOD share the heading's em, same as "by Example". */
+  /* Drop + BLOOD stand at OpenMono Cond's cap-height. */
   font-family: var(--bs-cond);
-  --bs-cap: 1em;
+  --bs-cap: 0.69em;
+  --bs-cap: 1cap;
   display: inline-flex;
   align-items: baseline;
   gap: 0 0.35em;
@@ -238,6 +239,9 @@ a.intro-lockup {
 .blood-lockup-word {
   height: var(--bs-cap);
   width: calc(var(--bs-cap) * 969.9711443942965 / 347.19);
+}
+.blood-lockup-word text {
+  /* Not on the svg itself: 1cap there would resolve against Anton. */
   font-family: var(--bs-wordmark);
 }
 .intro-title-rest,
