@@ -5,6 +5,9 @@
 /// Usage: `tools/generate [SITE_DIR]` (default `./public`).
 namespace generate
 
+/// Canonical origin for Open Graph, JSON-LD, robots, and the sitemap.
+const SITE_ORIGIN: str = "https://bloodbyexample.com"
+
 /// A run of comment lines beside the code that follows it.
 struct Seg {
     docs: str = "",
@@ -488,6 +491,231 @@ fn read_examples() -> Vec<Example>
     examples
 }
 
+// Search metadata: descriptions, canonicals, JSON-LD, sitemap
+
+fn page_url(path: str) -> str {
+    if path.is_empty() {
+        "${SITE_ORIGIN}/"
+    } else {
+        "${SITE_ORIGIN}/$path"
+    }
+}
+
+fn index_description() -> str {
+    "A hands-on introduction to Blood using annotated example programs. Learn the memory-safe language from Hello World through ownership, effects, and HTTP."
+}
+
+fn escape_json(s: str) -> str {
+    s.replace("\\", "\\\\")
+        .replace("\"", "\\\"")
+        .replace("\n", "\\n")
+        .replace("\r", "\\r")
+        .replace("\t", "\\t")
+        .replace("<", "\\u003c")
+}
+
+/// First comment block of the `.blood` source, as one paragraph.
+fn first_docs(ex: Example) -> str {
+    for source in ex.sources {
+        if !source.file.ends_with(".blood") {
+            continue
+        }
+        for seg in source.segs {
+            if !seg.docs.is_empty() {
+                return seg.docs.split("\n\n")[0].clone()
+            }
+        }
+    }
+    ""
+}
+
+/// Drop markdown ticks, emphasis, and `[text](url)` wrappers.
+fn strip_markup(s: str) -> str {
+    let out = ""
+    let i: u64 = 0
+    while i < s.len() {
+        if s.byte(i) == '`' {
+            let end = index_or_end(s, "`", i + 1)
+            if end < s.len() {
+                out.push(s[i + 1..end].clone())
+                i = end + 1
+                continue
+            }
+        }
+        if s.byte(i) == '[' {
+            let mid = index_or_end(s, "](", i)
+            let end = index_or_end(s, ")", mid)
+            if end < s.len() && mid < s.len() {
+                out.push(strip_markup(s[i + 1..mid].clone()))
+                i = end + 1
+                continue
+            }
+        }
+        if s[i..].starts_with("**") {
+            i += 2
+            continue
+        }
+        let c = s.byte(i)
+        if c == '_' || c == '*' {
+            i += 1
+            continue
+        }
+        let n = std.text.scalar_len(c)
+        out.push(s[i..i + n].clone())
+        i += n
+    }
+    out
+}
+
+fn collapse_space(s: str) -> str {
+    let out = ""
+    let space = false
+    let i: u64 = 0
+    while i < s.len() {
+        let n = std.text.scalar_len(s.byte(i))
+        if std.text.is_ascii_space(s.byte(i)) {
+            space = true
+        } else {
+            if space && !out.is_empty() {
+                out.push(" ")
+            }
+            space = false
+            out.push(s[i..i + n].clone())
+        }
+        i += n
+    }
+    out
+}
+
+/// Trim to `max` characters on a word boundary when possible.
+fn clip_chars(s: str, max: u64) -> str {
+    if s.char_count() <= max {
+        return s.clone()
+    }
+    let out = ""
+    let n: u64 = 0
+    let i: u64 = 0
+    let last_space: u64 = 0
+    while i < s.len() && n < max {
+        let c = s.byte(i)
+        let step = std.text.scalar_len(c)
+        if std.text.is_ascii_space(c) {
+            last_space = out.len()
+        }
+        out.push(s[i..i + step].clone())
+        n += 1
+        i += step
+    }
+    if last_space > 0 {
+        out[0..last_space].clone()
+    } else {
+        out
+    }
+}
+
+fn example_description(ex: Example) -> str {
+    let docs = clip_chars(collapse_space(strip_markup(first_docs(ex))), 155)
+    if docs.is_empty() {
+        "An annotated Blood example covering ${ex.name}."
+    } else {
+        docs
+    }
+}
+
+struct PageMeta {
+    title: str,
+    description: str,
+    path: str,
+    og_type: str,
+    indexable: bool = true,
+    prev: str = "",
+    next: str = "",
+    json_ld: str = "",
+}
+
+fn render_meta(m: PageMeta) -> str {
+    let url = page_url(m.path)
+    let image = "${SITE_ORIGIN}/og.jpg"
+    let title = escape_attr(m.title)
+    let description = escape_attr(m.description)
+    let out = """
+    <meta name="description" content="$description">
+    <meta name="theme-color" content="#0a0a0a">
+    <link rel="icon" href="favicon.ico">
+
+"""
+    if m.indexable {
+        out.push("    <link rel=\"canonical\" href=\"${escape_attr(url)}\">\n")
+    } else {
+        out.push("    <meta name=\"robots\" content=\"noindex, nofollow\">\n")
+    }
+    if !m.prev.is_empty() {
+        out.push("    <link rel=\"prev\" href=\"${escape_attr(page_url(m.prev))}\">\n")
+    }
+    if !m.next.is_empty() {
+        out.push("    <link rel=\"next\" href=\"${escape_attr(page_url(m.next))}\">\n")
+    }
+    out.push("""
+    <meta property="og:site_name" content="Blood by Example">
+    <meta property="og:locale" content="en_US">
+    <meta property="og:type" content="${escape_attr(m.og_type)}">
+    <meta property="og:url" content="${escape_attr(url)}">
+    <meta property="og:title" content="$title">
+    <meta property="og:description" content="$description">
+    <meta property="og:image" content="$image">
+    <meta property="og:image:type" content="image/jpeg">
+    <meta property="og:image:width" content="1200">
+    <meta property="og:image:height" content="630">
+    <meta property="og:image:alt" content="Blood by Example">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="$title">
+    <meta name="twitter:description" content="$description">
+    <meta name="twitter:image" content="$image">
+
+""")
+    if !m.json_ld.is_empty() {
+        out.push("    <script type=\"application/ld+json\">${m.json_ld}</script>\n")
+    }
+    out
+}
+
+fn json_ld_index(examples: Vec<Example>) -> str {
+    let items = ""
+    let i: u64 = 0
+    for ex in examples {
+        i += 1
+        if i > 1 {
+            items.push(",")
+        }
+        let name = escape_json(ex.name)
+        let url = escape_json(page_url(ex.id))
+        items.push("{\"@type\":\"ListItem\",\"position\":$i,\"url\":\"$url\",\"name\":\"$name\"}")
+    }
+    let desc = escape_json(index_description())
+    let home = escape_json(page_url(""))
+    "{\"@context\":\"https://schema.org\",\"@graph\":[{\"@type\":\"WebSite\",\"name\":\"Blood by Example\",\"url\":\"$home\",\"description\":\"$desc\",\"inLanguage\":\"en\"},{\"@type\":\"ItemList\",\"itemListElement\":[$items]}]}"
+}
+
+fn json_ld_example(ex: Example, description: str) -> str {
+    let name = escape_json(ex.name)
+    let url = escape_json(page_url(ex.id))
+    let desc = escape_json(description)
+    let home = escape_json(page_url(""))
+    "{\"@context\":\"https://schema.org\",\"@type\":[\"TechArticle\",\"LearningResource\"],\"headline\":\"$name\",\"name\":\"Blood by Example: $name\",\"description\":\"$desc\",\"url\":\"$url\",\"inLanguage\":\"en\",\"learningResourceType\":\"example\",\"isPartOf\":{\"@type\":\"WebSite\",\"name\":\"Blood by Example\",\"url\":\"$home\"},\"author\":{\"@type\":\"Person\",\"name\":\"Jakob Lorz\",\"url\":\"https://jakoblorz.de\"},\"license\":\"https://creativecommons.org/licenses/by/4.0/\"}"
+}
+
+fn robots_txt() -> str {
+    "User-agent: *\nAllow: /\n\nSitemap: ${SITE_ORIGIN}/sitemap.xml\n"
+}
+
+fn sitemap_xml(examples: [Example]) -> str {
+    let body = "  <url><loc>${page_url("")}</loc></url>\n"
+    for i in 0..examples.len() {
+        body.push("  <url><loc>${page_url(examples[i].id.clone())}</loc></url>\n")
+    }
+    "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<urlset xmlns=\"http://www.sitemaps.org/schemas/sitemap/0.9\">\n$body</urlset>\n"
+}
+
 // Pages
 
 struct Templates {
@@ -515,11 +743,19 @@ fn render_index(t: Templates, examples: Vec<Example>) -> str {
     for ex in examples {
         items.push("        <li><a href=\"${ex.id}\">${escape_attr(ex.name)}</a></li>")
     }
+    let desc = index_description()
     let slots: Map<str, str> = Map.new()
     slots.insert("items", std.text.join(items, "\n"))
     slots.insert("footer", t.footer.clone())
     slots.insert("ink", t.ink.clone())
     slots.insert("lockup", t.lockup.clone())
+    slots.insert("meta", render_meta(PageMeta {
+        title: "Blood by Example",
+        description: desc,
+        path: "",
+        og_type: "website",
+        json_ld: json_ld_index(examples),
+    }))
     fill(t.index, slots)
 }
 
@@ -533,7 +769,7 @@ fn render_seg(file: str, seg: Seg, leading: bool, copies: bool) -> str {
     }
     let docs = markdown(seg.docs)
     let code = if seg.code.is_empty() { "" } else { render_code(file, seg.code) }
-    let copy = if copies { "<img title=\"Copy code\" src=\"clipboard.png\" class=\"copy\" />" } else { "" }
+    let copy = if copies { "<img alt=\"Copy code\" title=\"Copy code\" src=\"clipboard.png\" class=\"copy\" />" } else { "" }
     """
             <tr>
               <td class="docs">
@@ -580,15 +816,21 @@ fn render_example(t: Templates, examples: Vec<Example>, at: u64) -> str {
     }
     let keys = ""
     let next = ""
+    let prev_id = ""
+    let next_id = ""
     if at > 0 {
-        keys.push(key_jump("ArrowLeft", examples[at - 1].id))
+        prev_id = examples[at - 1].id.clone()
+        keys.push(key_jump("ArrowLeft", prev_id))
     }
     if at + 1 < examples.len() {
-        let id = examples[at + 1].id.clone()
-        keys.push(key_jump("ArrowRight", id))
+        next_id = examples[at + 1].id.clone()
+        keys.push(key_jump("ArrowRight", next_id))
         next.push("      <p class=\"next\">\n        Next example: ")
-        next.push("<a href=\"$id\" rel=\"next\">${escape_attr(examples[at + 1].name)}</a>.\n      </p>\n")
+        next.push("<a href=\"$next_id\" rel=\"next\">${escape_attr(examples[at + 1].name)}</a>.\n      </p>\n")
     }
+    let title = "Blood by Example: ${ex.name}"
+    let desc = example_description(ex)
+    let json_ld = json_ld_example(ex, desc)
     let slots: Map<str, str> = Map.new()
     slots.insert("id", ex.id.clone())
     slots.insert("name", escape_attr(ex.name))
@@ -599,6 +841,15 @@ fn render_example(t: Templates, examples: Vec<Example>, at: u64) -> str {
     slots.insert("footer", t.footer.clone())
     slots.insert("ink", t.ink.clone())
     slots.insert("lockup", t.lockup.clone())
+    slots.insert("meta", render_meta(PageMeta {
+        title: title,
+        description: desc,
+        path: ex.id.clone(),
+        og_type: "article",
+        prev: prev_id,
+        next: next_id,
+        json_ld: json_ld,
+    }))
     fill(t.example, slots)
 }
 
@@ -614,7 +865,18 @@ fn write_file(path: str, bytes: [u8]) needs { std.sys.Fs } fails { std.sys.IoErr
 /// Wrangler sets Content-Type from the file extension; example pages
 /// have none, so `_headers` marks them as HTML for Workers.
 fn asset_headers(examples: [Example]) -> str {
-    let headers = ""
+    let headers = """
+https://:version.:subdomain.workers.dev/*
+  X-Robots-Tag: noindex
+
+https://:subdomain.workers.dev/*
+  X-Robots-Tag: noindex
+
+/404.html
+  X-Robots-Tag: noindex
+
+"""
+    headers.push("\n")
     for i in 0..examples.len() {
         let id = examples[i].id.clone()
         headers.push("/$id\n  Content-Type: text/html; charset=utf-8\n\n")
@@ -654,8 +916,17 @@ fn generate(site: str)
     slots.insert("footer", t.footer.clone())
     slots.insert("ink", t.ink.clone())
     slots.insert("lockup", t.lockup.clone())
+    slots.insert("meta", render_meta(PageMeta {
+        title: "Blood by Example: Not Found",
+        description: "That page isn't on Blood by Example. Try the home page for the full list of examples.",
+        path: "404.html",
+        og_type: "website",
+        indexable: false,
+    }))
     write_file(std.path.join(site, "404.html"), std.bytes.of_str(fill(t.not_found, slots)))?
     write_file(std.path.join(site, "_headers"), std.bytes.of_str(asset_headers(examples)))?
+    write_file(std.path.join(site, "robots.txt"), std.bytes.of_str(robots_txt()))?
+    write_file(std.path.join(site, "sitemap.xml"), std.bytes.of_str(sitemap_xml(examples)))?
 }
 
 pub fn main()

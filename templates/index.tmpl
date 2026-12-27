@@ -1,27 +1,22 @@
 <!DOCTYPE html>
-<html>
+<html lang="en">
   <head>
     <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>Blood by Example</title>
-    <link rel="preload" href="openmono-kinky-400.woff2" as="font" type="font/woff2" crossorigin>
+{{meta}}    <link rel="preload" href="openmono-kinky-400.woff2" as="font" type="font/woff2" crossorigin>
     <link rel="preload" href="openmono-kinky-400i.woff2" as="font" type="font/woff2" crossorigin>
     <link rel="preload" href="openmono-cond-500.woff2" as="font" type="font/woff2" crossorigin>
     <link rel="preload" href="anton.woff2" as="font" type="font/woff2" crossorigin>
-    <link rel=stylesheet href="site.css">
-    <meta property="og:title" content="Blood by Example">
-    <meta property="og:image" content="/og.jpg">
-    <meta property="og:image:type" content="image/jpeg">
-    <meta property="og:image:width" content="1200">
-    <meta property="og:image:height" content="630">
-    <meta name="twitter:card" content="summary_large_image">
+    <link rel="stylesheet" href="site.css">
   </head>
   <body>
 {{ink}}    <div id="intro">
-      <h2 class="intro-title">
+      <h1 class="intro-title">
         <a href="./" class="intro-lockup">
 {{lockup}}          <span class="intro-title-rest">by Example</span>
         </a>
-      </h2>
+      </h1>
       <p>
         <a href="https://blood-lang.org">Blood</a> is a
         stupidly fast, memory-safe language for building
@@ -46,9 +41,11 @@
         working.
       </p>
 
+      <nav aria-label="Examples">
       <ul>
 {{items}}
       </ul>
+      </nav>
 {{footer}}    </div>
   </body>
 </html>
