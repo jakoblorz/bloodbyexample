@@ -1,29 +1,24 @@
 <!DOCTYPE html>
-<html>
+<html lang="en">
   <head>
     <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>Blood by Example: {{name}}</title>
-    <link rel="preload" href="openmono-kinky-400.woff2" as="font" type="font/woff2" crossorigin>
+{{meta}}    <link rel="preload" href="openmono-kinky-400.woff2" as="font" type="font/woff2" crossorigin>
     <link rel="preload" href="openmono-kinky-400i.woff2" as="font" type="font/woff2" crossorigin>
     <link rel="preload" href="openmono-cond-500.woff2" as="font" type="font/woff2" crossorigin>
-    <link rel=stylesheet href="site.css">
-    <meta property="og:title" content="Blood by Example: {{name}}">
-    <meta property="og:image" content="/og.jpg">
-    <meta property="og:image:type" content="image/jpeg">
-    <meta property="og:image:width" content="1200">
-    <meta property="og:image:height" content="630">
-    <meta name="twitter:card" content="summary_large_image">
-  </head>
-  <script>
+    <link rel="stylesheet" href="site.css">
+    <script>
       window.onkeydown = (e) => {
           if (e.ctrlKey || e.altKey || e.shiftKey || e.metaKey) {
               return;
           }
 {{keys}}      }
-  </script>
+    </script>
+  </head>
   <body>
     <div class="example" id="{{id}}">
-      <h2><a href="./">Blood by Example</a>: {{name}}</h2>
+      <h1><a href="./">Blood by Example</a>: {{name}}</h1>
 {{tables}}
 {{next}}{{footer}}    </div>
     <script>
