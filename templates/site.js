@@ -15,3 +15,245 @@ var clipboard = new Clipboard('.copy', {
         return codeLines.filter(function(cL) { return cL != '' }).join("\n").replace(/\n$/, '');
     }
 });
+
+clipboard.on('success', function(e) {
+    if (!e.trigger) return;
+    e.trigger.classList.add('copied');
+    setTimeout(function() {
+        e.trigger.classList.remove('copied');
+    }, 1200);
+});
+
+/*
+ * Mobile scroll-linked annotation tooltips
+ */
+(function() {
+    var example = document.querySelector('div.example');
+    if (!example) return;
+
+    var rows = Array.prototype.slice.call(example.querySelectorAll('tr.annotated'));
+    var codeCells = Array.prototype.slice.call(example.querySelectorAll('td.code'));
+    if (rows.length === 0 && codeCells.length === 0) return;
+
+    var mq = window.matchMedia('(max-width: 880px)');
+    var activeIndex = -1;
+    var tapLockY = null;
+    var rafId = 0;
+
+    function updateOverflowCell(cell, pre) {
+        if (!mq.matches) {
+            cell.classList.remove('has-overflow-right');
+            return;
+        }
+        var overflow = pre.scrollWidth - pre.clientWidth - pre.scrollLeft > 2;
+        cell.classList.toggle('has-overflow-right', overflow);
+    }
+
+    function measureOverflow() {
+        for (var i = 0; i < codeCells.length; i++) {
+            var pre = codeCells[i].querySelector('pre');
+            if (!pre) continue;
+            updateOverflowCell(codeCells[i], pre);
+        }
+    }
+
+    for (var c = 0; c < codeCells.length; c++) {
+        (function(cell) {
+            var pre = cell.querySelector('pre');
+            if (!pre) return;
+            pre.addEventListener('scroll', function() {
+                updateOverflowCell(cell, pre);
+            }, { passive: true });
+        })(codeCells[c]);
+    }
+
+    function clearStates() {
+        example.classList.remove('has-scroll-focus');
+        for (var i = 0; i < rows.length; i++) {
+            rows[i].classList.remove('is-active', 'is-near', 'sticky-docs');
+        }
+        for (var j = 0; j < codeCells.length; j++) {
+            codeCells[j].classList.remove('has-overflow-right');
+        }
+        activeIndex = -1;
+        tapLockY = null;
+    }
+
+    function applyActive(index) {
+        if (index === activeIndex) return;
+        activeIndex = index;
+        for (var i = 0; i < rows.length; i++) {
+            rows[i].classList.toggle('is-active', i === index);
+            rows[i].classList.toggle('is-near', Math.abs(i - index) === 1);
+        }
+    }
+
+    function measureSticky() {
+        if (!mq.matches) return;
+        for (var i = 0; i < rows.length; i++) {
+            var docs = rows[i].querySelector('td.docs');
+            var code = rows[i].querySelector('td.code');
+            if (!docs || !code) continue;
+            var tallEnough = code.offsetHeight > docs.offsetHeight + 72;
+            rows[i].classList.toggle('sticky-docs', tallEnough);
+        }
+    }
+
+    function computeFocusY() {
+        var vh = window.innerHeight || document.documentElement.clientHeight;
+        var scrollY = window.scrollY || window.pageYOffset || 0;
+        var docH = document.documentElement.scrollHeight;
+        var maxScroll = Math.max(0, docH - vh);
+
+        if (maxScroll <= 0) {
+            return vh * 0.25;
+        }
+        if (maxScroll <= vh) {
+            var p = scrollY / maxScroll;
+            return vh * (0.20 + p * 0.62);
+        }
+        var topZone = vh * 0.25;
+        var bottomZone = vh * 0.45;
+        var remaining = maxScroll - scrollY;
+        if (scrollY < topZone) {
+            var t = scrollY / topZone;
+            return vh * (0.20 + t * 0.16);
+        }
+        if (remaining < bottomZone) {
+            var b = 1 - remaining / bottomZone;
+            return vh * (0.36 + b * 0.46);
+        }
+        return vh * 0.36;
+    }
+
+    function pickActiveIndex() {
+        var vh = window.innerHeight || document.documentElement.clientHeight;
+        var scrollY = window.scrollY || window.pageYOffset || 0;
+        var docH = document.documentElement.scrollHeight;
+        var maxScroll = Math.max(0, docH - vh);
+
+        if (scrollY <= 6) {
+            return 0;
+        }
+        if (maxScroll > 0 && maxScroll - scrollY <= 6) {
+            return rows.length - 1;
+        }
+
+        var focusY = computeFocusY();
+
+        // Hysteresis: stay on current active row while focusY is still inside it (with small margin)
+        if (activeIndex >= 0 && activeIndex < rows.length) {
+            var cur = rows[activeIndex].getBoundingClientRect();
+            if (cur.top - 10 <= focusY && cur.bottom + 10 >= focusY) {
+                return activeIndex;
+            }
+        }
+
+        // Prefer a row whose bounding box directly contains focusY
+        for (var i = 0; i < rows.length; i++) {
+            var r = rows[i].getBoundingClientRect();
+            if (r.top <= focusY && r.bottom >= focusY) {
+                return i;
+            }
+        }
+
+        // Otherwise choose the visible row closest to focusY (or nearest overall)
+        var bestVisible = -1;
+        var bestVisibleDist = Infinity;
+        var bestAny = 0;
+        var bestAnyDist = Infinity;
+
+        for (var j = 0; j < rows.length; j++) {
+            var rect = rows[j].getBoundingClientRect();
+            var dist = focusY < rect.top
+                ? rect.top - focusY
+                : (focusY > rect.bottom ? focusY - rect.bottom : 0);
+            if (dist < bestAnyDist) {
+                bestAnyDist = dist;
+                bestAny = j;
+            }
+            if (rect.bottom > 0 && rect.top < vh && dist < bestVisibleDist) {
+                bestVisibleDist = dist;
+                bestVisible = j;
+            }
+        }
+        return bestVisible !== -1 ? bestVisible : bestAny;
+    }
+
+    function update() {
+        rafId = 0;
+        if (!mq.matches || rows.length === 0) return;
+        var scrollY = window.scrollY || window.pageYOffset || 0;
+        if (tapLockY !== null) {
+            if (Math.abs(scrollY - tapLockY) < 28) {
+                return;
+            }
+            tapLockY = null;
+        }
+        applyActive(pickActiveIndex());
+    }
+
+    function scheduleUpdate() {
+        if (!mq.matches || rafId) return;
+        rafId = window.requestAnimationFrame(update);
+    }
+
+    function syncMode() {
+        if (mq.matches) {
+            measureOverflow();
+            if (rows.length > 0) {
+                example.classList.add('has-scroll-focus');
+                measureSticky();
+                applyActive(pickActiveIndex());
+            }
+        } else {
+            clearStates();
+        }
+    }
+
+    for (var i = 0; i < rows.length; i++) {
+        (function(index) {
+            rows[index].addEventListener('click', function(e) {
+                if (!mq.matches) return;
+                if (e.target && e.target.closest && e.target.closest('a')) return;
+                var sel = window.getSelection ? window.getSelection().toString() : '';
+                if (sel) return;
+                tapLockY = window.scrollY || window.pageYOffset || 0;
+                applyActive(index);
+            });
+        })(i);
+    }
+
+    window.addEventListener('scroll', scheduleUpdate, { passive: true });
+    window.addEventListener('resize', function() {
+        if (mq.matches) {
+            measureOverflow();
+            if (rows.length > 0) {
+                measureSticky();
+                scheduleUpdate();
+            }
+        } else {
+            clearStates();
+        }
+    }, { passive: true });
+
+    if (mq.addEventListener) {
+        mq.addEventListener('change', syncMode);
+    } else if (mq.addListener) {
+        mq.addListener(syncMode);
+    }
+
+    if (document.fonts && document.fonts.ready) {
+        document.fonts.ready.then(function() {
+            if (mq.matches) {
+                measureOverflow();
+                if (rows.length > 0) {
+                    measureSticky();
+                    scheduleUpdate();
+                }
+            }
+        });
+    }
+
+    syncMode();
+})();
