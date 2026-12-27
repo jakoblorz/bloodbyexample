@@ -84,8 +84,7 @@
         pointer-events: none;
       }
       .title {
-        --bs-cap: 0.69em;
-        --bs-cap: 1cap;
+        --bs-cap: 1em;
         position: absolute;
         left: 72px;
         right: 72px;
@@ -114,18 +113,17 @@
       .blood-lockup svg {
         display: block;
         flex: none;
-        width: auto;
         overflow: visible;
         filter: url(#bs-ink);
       }
       .blood-lockup-drop {
         height: var(--bs-cap);
-        aspect-ratio: 316 / 450.54;
+        width: calc(var(--bs-cap) * 316 / 450.54);
         margin-right: calc(var(--bs-cap) * 0.2);
       }
       .blood-lockup-word {
         height: var(--bs-cap);
-        aspect-ratio: 969.9711443942965 / 347.19;
+        width: calc(var(--bs-cap) * 969.9711443942965 / 347.19);
         font-family: "Anton", Impact, "Arial Narrow Bold", sans-serif;
       }
       .title-rest {
