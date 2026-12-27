@@ -206,10 +206,10 @@ h2.intro-title {
   margin-bottom: 4px;
 }
 a.intro-lockup {
-  /* Drop + BLOOD stand at OpenMono Cond's cap-height. */
+  /* Drop + BLOOD stand just above OpenMono Cond's cap-height. */
   font-family: var(--bs-cond);
-  --bs-cap: 0.69em;
-  --bs-cap: 1cap;
+  --bs-cap: calc(0.69em * 1.14);
+  --bs-cap: calc(1cap * 1.14);
   display: inline-flex;
   align-items: baseline;
   gap: 0 0.35em;
