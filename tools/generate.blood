@@ -526,10 +526,19 @@ fn render_seg(file: str, seg: Seg, leading: bool, copies: bool) -> str {
         class.push(" leading")
     }
     let docs = markdown(seg.docs)
+    let row_class = if !docs.is_empty() && !seg.code.is_empty() {
+        "annotated"
+    } else if !docs.is_empty() {
+        "docs-only"
+    } else if !seg.code.is_empty() {
+        "code-only"
+    } else {
+        "empty-row"
+    }
     let code = if seg.code.is_empty() { "" } else { render_code(file, seg.code) }
     let copy = if copies { "<img title=\"Copy code\" src=\"clipboard.png\" class=\"copy\" />" } else { "" }
     """
-            <tr>
+            <tr class="$row_class">
               <td class="docs">
                 $docs
               </td>
@@ -570,7 +579,8 @@ fn render_example(t: Templates, examples: Vec<Example>, at: u64) -> str {
             let line = if is_blood && !seg.code.is_empty() { escape_js("${seg.code}\n") } else { "" }
             js.push("codeLines.push('$line');")
         }
-        tables.push("      <table>\n${std.text.join(rows, "\n")}\n      </table>")
+        let table_class = if is_blood { "source" } else { "session" }
+        tables.push("      <table class=\"$table_class\">\n${std.text.join(rows, "\n")}\n      </table>")
     }
     let keys = ""
     let next = ""

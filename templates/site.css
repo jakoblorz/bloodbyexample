@@ -278,6 +278,10 @@ img.copy {
 img.copy:hover {
   opacity: 0.9;
 }
+img.copy.copied {
+  opacity: 1;
+  filter: invert(24%) sepia(93%) saturate(3825%) hue-rotate(340deg) brightness(94%) contrast(96%);
+}
 
 
 /* Syntax highlighting (aligned with blood-lang.org tk-* palette) */
@@ -301,3 +305,393 @@ body .sc { color: #d1bc8c; }                    /* Literal.String.Char (tk-s) */
 body .c1 { color: #686868; font-style: italic; } /* Comment.Single (tk-c) */
 body .gp { color: var(--bs-red); }              /* Generic.Prompt: shell prompt */
 body .go { color: var(--bs-ink-2); }            /* Generic.Output: shell output */
+
+
+/* Narrow desktop / landscape tablet: keep two columns without overflowing */
+@media (max-width: 1060px) and (min-width: 881px) {
+  div.example table {
+    width: 100%;
+    table-layout: fixed;
+  }
+  td.docs {
+    width: 40%;
+    min-width: 0;
+    max-width: none;
+  }
+  td.code {
+    width: 60%;
+    min-width: 0;
+    max-width: none;
+  }
+  td.code pre {
+    overflow-x: auto;
+  }
+}
+
+
+/* Mobile and portrait tablet */
+@media (max-width: 880px) {
+  body {
+    font-size: 14.5px;
+    line-height: 1.62;
+  }
+  h2 {
+    font-size: 23px;
+    line-height: 1.25;
+    margin-top: 22px;
+  }
+  div.example,
+  div#intro {
+    width: auto;
+    max-width: 100%;
+    margin-left: 0;
+    margin-right: 0;
+    margin-bottom: 56px;
+    padding-left: 16px;
+    padding-right: 16px;
+    padding-bottom: env(safe-area-inset-bottom, 0px);
+    box-sizing: border-box;
+  }
+  div#intro p {
+    padding-top: 14px;
+  }
+  div#intro ul {
+    padding-top: 16px;
+    column-gap: 32px;
+  }
+  div#intro li {
+    line-height: 1.45;
+  }
+  div#intro li a {
+    display: inline-block;
+    padding: 5px 0;
+  }
+  p.next {
+    margin-top: 22px;
+    margin-bottom: 18px;
+    font-size: 14.5px;
+  }
+  p.next a {
+    display: inline-block;
+    padding: 4px 0;
+  }
+  p.footer {
+    margin-top: 28px;
+    font-size: 12px;
+    line-height: 1.75;
+  }
+
+  /* Example tables become continuous code & output blocks */
+  div.example table,
+  div.example tbody,
+  div.example tr,
+  div.example td {
+    display: block;
+    width: auto;
+    min-width: 0;
+    max-width: none;
+  }
+  div.example table {
+    margin-top: 14px;
+    margin-bottom: 18px;
+  }
+  div.example table.session {
+    margin-top: 18px;
+    margin-bottom: 22px;
+  }
+
+  /* Intro / docs-only rows stay clean editorial prose above the code */
+  div.example tr.docs-only {
+    background: transparent;
+    border: 0;
+  }
+  div.example tr.docs-only > td.docs {
+    padding: 0 0 16px 0;
+    color: var(--bs-ink-body);
+  }
+  div.example tr.docs-only > td.docs p {
+    padding: 0 0 10px 0;
+  }
+  div.example tr.docs-only > td.docs p:last-child {
+    padding-bottom: 0;
+  }
+  div.example tr.docs-only > td.code.empty {
+    display: none;
+  }
+
+  /* Continuous code surface */
+  div.example table.source tr.code-only,
+  div.example table.source tr.annotated {
+    background: var(--bs-surface);
+    border-left: 1px solid #242220;
+    border-right: 1px solid #242220;
+  }
+  div.example table.session tr.code-only,
+  div.example table.session tr.annotated {
+    background: #0f0f11;
+    border-left: 1px solid #232227;
+    border-right: 1px solid #232227;
+  }
+  div.example table.source tr:first-child:not(.docs-only),
+  div.example table.source tr.docs-only + tr:not(.docs-only) {
+    border-top: 1px solid #242220;
+    border-top-left-radius: 6px;
+    border-top-right-radius: 6px;
+    padding-top: 10px;
+  }
+  div.example table.session tr:first-child:not(.docs-only),
+  div.example table.session tr.docs-only + tr:not(.docs-only) {
+    border-top: 1px solid #232227;
+    border-top-left-radius: 6px;
+    border-top-right-radius: 6px;
+    padding-top: 10px;
+  }
+  div.example table.source tr:last-child:not(.docs-only) {
+    border-bottom: 1px solid #242220;
+    border-bottom-left-radius: 6px;
+    border-bottom-right-radius: 6px;
+    padding-bottom: 10px;
+  }
+  div.example table.session tr:last-child:not(.docs-only) {
+    border-bottom: 1px solid #232227;
+    border-bottom-left-radius: 6px;
+    border-bottom-right-radius: 6px;
+    padding-bottom: 10px;
+  }
+
+  /* Code cells */
+  div.example td.code {
+    position: relative;
+    background: transparent;
+    padding: 3px 0;
+  }
+  div.example td.code.leading {
+    padding-bottom: 12px;
+  }
+  div.example td.code pre {
+    font-size: 12.5px;
+    line-height: 1.58;
+    padding: 0 12px;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: thin;
+    scrollbar-color: #34312e transparent;
+  }
+  div.example td.code pre::-webkit-scrollbar {
+    height: 4px;
+  }
+  div.example td.code pre::-webkit-scrollbar-thumb {
+    background: #34312e;
+    border-radius: 2px;
+  }
+
+  /* Unannotated code rows collapse empty docs cell */
+  div.example tr.code-only > td.docs {
+    display: none;
+  }
+  div.example tr.code-only > td.code:has(img.copy) pre {
+    padding-right: 40px;
+  }
+  img.copy {
+    position: absolute;
+    top: -3px;
+    right: 6px;
+    float: none;
+    margin: 0;
+    padding: 6px;
+    width: 16px;
+    height: 16px;
+    box-sizing: content-box;
+    z-index: 3;
+    opacity: 0.55;
+  }
+
+  /* Annotated rows: hovering tooltip above correlated code section */
+  div.example tr.annotated {
+    position: relative;
+    padding-top: 12px;
+  }
+  div.example tr.annotated > td.docs {
+    position: relative;
+    z-index: 2;
+    margin: 0 10px 8px 10px;
+    padding: 9px 12px;
+    background: #1b1918;
+    border: 1px solid #2e2b28;
+    border-left: 2px solid var(--bs-red);
+    border-radius: 5px;
+    font-size: 13.5px;
+    line-height: 1.55;
+    color: var(--bs-ink);
+    box-shadow: 0 6px 18px rgba(0, 0, 0, 0.44);
+    cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+    transition:
+      opacity 0.22s cubic-bezier(0.22, 1, 0.36, 1),
+      transform 0.22s cubic-bezier(0.22, 1, 0.36, 1),
+      background-color 0.22s ease,
+      border-color 0.22s ease,
+      box-shadow 0.22s ease,
+      color 0.22s ease;
+  }
+  div.example tr.annotated > td.docs p {
+    padding: 0;
+  }
+  div.example tr.annotated > td.docs p + p {
+    margin-top: 8px;
+  }
+  div.example tr.annotated > td.docs::before,
+  div.example tr.annotated > td.docs::after {
+    content: "";
+    position: absolute;
+    width: 0;
+    height: 0;
+    pointer-events: none;
+    transition: border-top-color 0.22s ease;
+  }
+  div.example tr.annotated > td.docs::before {
+    left: 14px;
+    bottom: -7px;
+    border-left: 6px solid transparent;
+    border-right: 6px solid transparent;
+    border-top: 6px solid var(--bs-red);
+  }
+  div.example tr.annotated > td.docs::after {
+    left: 15px;
+    bottom: -5.5px;
+    border-left: 5px solid transparent;
+    border-right: 5px solid transparent;
+    border-top: 5px solid #1b1918;
+  }
+  div.example tr.annotated.sticky-docs.is-active > td.docs {
+    position: sticky;
+    top: 10px;
+    z-index: 4;
+    background: rgba(33, 30, 29, 0.98);
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+  }
+  div.example tr.annotated > td.code {
+    margin-left: -1px;
+    padding: 5px 0 6px 0;
+    border-left: 2px solid transparent;
+    transition:
+      opacity 0.22s ease,
+      background-color 0.22s ease,
+      border-left-color 0.22s ease;
+  }
+  div.example tr.annotated > td.code.leading {
+    padding-bottom: 12px;
+  }
+  div.example tr.annotated > td.code pre {
+    padding-left: 11px;
+  }
+
+  /* Subtle right-edge fade cue when a code line can scroll horizontally */
+  div.example td.code.has-overflow-right::after {
+    content: "";
+    position: absolute;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    width: 24px;
+    pointer-events: none;
+    background: linear-gradient(to right, rgba(19, 18, 17, 0), var(--bs-surface) 85%);
+  }
+  div.example table.session td.code.has-overflow-right::after {
+    background: linear-gradient(to right, rgba(15, 15, 17, 0), #0f0f11 85%);
+  }
+  div.example.has-scroll-focus tr.annotated.is-active > td.code.has-overflow-right::after {
+    background: linear-gradient(to right, rgba(26, 20, 21, 0), #1b1415 85%);
+  }
+
+  /* Scroll-driven brightness & snap (progressive enhancement via site.js) */
+  div.example.has-scroll-focus tr.annotated > td.docs {
+    opacity: 0.50;
+    transform: translateY(3px);
+    background: #161514;
+    border-color: #272523;
+    border-left-color: #3c3835;
+    color: #a8a49e;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.22);
+  }
+  div.example.has-scroll-focus tr.annotated > td.docs::before {
+    border-top-color: #272523;
+  }
+  div.example.has-scroll-focus tr.annotated > td.docs::after {
+    border-top-color: #161514;
+  }
+  div.example.has-scroll-focus tr.annotated > td.code {
+    opacity: 0.82;
+  }
+
+  /* Adjacent tooltips stay gently legible for context */
+  div.example.has-scroll-focus tr.annotated.is-near > td.docs {
+    opacity: 0.68;
+    transform: translateY(1.5px);
+    color: #bab6b0;
+  }
+  div.example.has-scroll-focus tr.annotated.is-near > td.code {
+    opacity: 0.90;
+  }
+
+  /* Active tooltip snaps to full brightness and highlights its code */
+  div.example.has-scroll-focus tr.annotated.is-active > td.docs {
+    opacity: 1;
+    transform: translateY(0);
+    background: #211e1d;
+    border-color: #46403c;
+    border-left-color: var(--bs-red);
+    color: #f6f4f0;
+    box-shadow: 0 10px 26px rgba(0, 0, 0, 0.62), 0 0 0 1px rgba(220, 31, 58, 0.18);
+  }
+  div.example.has-scroll-focus tr.annotated.is-active > td.docs::before {
+    border-top-color: var(--bs-red);
+  }
+  div.example.has-scroll-focus tr.annotated.is-active > td.docs::after {
+    border-top-color: #211e1d;
+  }
+  div.example.has-scroll-focus tr.annotated.is-active > td.docs code {
+    background: #2c2827;
+    color: #ffffff;
+  }
+  div.example.has-scroll-focus tr.annotated.is-active > td.code {
+    opacity: 1;
+    border-left-color: var(--bs-red);
+    background: rgba(220, 31, 58, 0.065);
+  }
+}
+
+@media (max-width: 600px) {
+  div#intro ul {
+    column-count: 1;
+    column-width: auto;
+  }
+}
+
+@media (max-width: 420px) {
+  h2 {
+    font-size: 21px;
+  }
+  div.example td.code pre {
+    font-size: 12px;
+    line-height: 1.55;
+  }
+  div.example tr.annotated > td.docs {
+    font-size: 13px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  div.example tr.annotated > td.docs,
+  div.example tr.annotated > td.docs::before,
+  div.example tr.annotated > td.docs::after,
+  div.example tr.annotated > td.code {
+    transition: none;
+  }
+  div.example.has-scroll-focus tr.annotated > td.docs,
+  div.example.has-scroll-focus tr.annotated.is-near > td.docs,
+  div.example.has-scroll-focus tr.annotated.is-active > td.docs {
+    transform: none;
+  }
+}
