@@ -128,6 +128,10 @@ html, body {
   background-color: var(--bs-ground);
   color: var(--bs-ink-body);
 }
+html {
+  /* Short example pages don't scroll; keep the column from jumping. */
+  scrollbar-gutter: stable;
+}
 body {
   font-family: var(--bs-text);
   font-size: 15px;
@@ -201,7 +205,8 @@ h2.page-title {
   font-size: 32px;
   line-height: 1;
 }
-h2.intro-title {
+h2.intro-title,
+h2.page-title {
   margin-top: 44px;
   margin-bottom: 4px;
 }
@@ -271,7 +276,9 @@ div#intro {
   margin-bottom: 120px;
 }
 div.example table {
-  margin-top: 20px;
+  /* With td.docs p's 6px padding, the first line lands where
+     div#intro p's does, so / -> example doesn't shift. */
+  margin-top: 16px;
   margin-bottom: 24px;
 }
 p.next {
