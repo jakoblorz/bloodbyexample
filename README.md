@@ -1,9 +1,9 @@
 # Blood by Example
 
-Source and build tools for **Blood by Example**, a site that teaches
-[Blood](https://blood-lang.org) ([anomalyco/blood](https://github.com/anomalyco/blood))
-through annotated example programs, in the style of
-[Go by Example](https://gobyexample.com).
+Source and build tools for **[Blood by Example](https://bloodbyexample.com)**, a
+site that teaches [Blood](https://blood-lang.org)
+([anomalyco/blood](https://github.com/anomalyco/blood)) through annotated
+example programs, in the style of [Go by Example](https://gobyexample.com).
 
 ## Layout
 

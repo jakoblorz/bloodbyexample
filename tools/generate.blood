@@ -22,6 +22,7 @@ struct Source {
 struct Example {
     id: str,
     name: str,
+    section: str = "",
     sources: Vec<Source>,
 }
 
@@ -470,8 +471,13 @@ fn read_examples() -> Vec<Example>
     needs { std.sys.Fs }
     fails { std.sys.IoError, std.Malformed, MissingExample } {
     let examples: Vec<Example> = []
+    let section = ""
     for name in std.sys.Fs.read_text("examples.txt")?.lines() {
-        if name.is_empty() || name.starts_with("#") {
+        if name.is_empty() {
+            continue
+        }
+        if name.starts_with("#") {
+            section = name[1..].trim()
             continue
         }
         let id = slug(name)
@@ -486,7 +492,12 @@ fn read_examples() -> Vec<Example>
                 sources.push(Source { file: entry.name.clone(), segs: parse_segs(text) })
             }
         }
-        examples.push(Example { id, name: name.clone(), sources })
+        examples.push(Example {
+            id,
+            name: name.clone(),
+            section: section.clone(),
+            sources,
+        })
     }
     examples
 }
@@ -501,8 +512,16 @@ fn page_url(path: str) -> str {
     }
 }
 
+fn index_title() -> str {
+    "Blood by Example: Learn Blood with annotated programs"
+}
+
 fn index_description() -> str {
-    "A hands-on introduction to Blood using annotated example programs. Learn the memory-safe language from Hello World through ownership, effects, and HTTP."
+    "Learn Blood with annotated example programs. A hands-on tutorial from Hello World through ownership, effects, concurrency, and HTTP."
+}
+
+fn example_title(ex: Example) -> str {
+    "${ex.name} in Blood | Blood by Example"
 }
 
 fn escape_json(s: str) -> str {
@@ -544,11 +563,27 @@ fn strip_markup(s: str) -> str {
         }
         if s.byte(i) == '[' {
             let mid = index_or_end(s, "](", i)
-            let end = index_or_end(s, ")", mid)
-            if end < s.len() && mid < s.len() {
-                out.push(strip_markup(s[i + 1..mid].clone()))
-                i = end + 1
-                continue
+            if mid < s.len() {
+                // Wikipedia URLs can contain parentheses, so match
+                // the closing `)` by depth rather than the first one.
+                let end = mid + 2
+                let depth: u64 = 1
+                while end < s.len() && depth > 0 {
+                    let c = s.byte(end)
+                    if c == '(' {
+                        depth += 1
+                    } else if c == ')' {
+                        depth -= 1
+                    }
+                    if depth > 0 {
+                        end += std.text.scalar_len(c)
+                    }
+                }
+                if depth == 0 {
+                    out.push(strip_markup(s[i + 1..mid].clone()))
+                    i = end + 1
+                    continue
+                }
             }
         }
         if s[i..].starts_with("**") {
@@ -614,11 +649,12 @@ fn clip_chars(s: str, max: u64) -> str {
 }
 
 fn example_description(ex: Example) -> str {
-    let docs = clip_chars(collapse_space(strip_markup(first_docs(ex))), 155)
+    let docs = collapse_space(strip_markup(first_docs(ex)))
+    let lead = "${ex.name} in Blood."
     if docs.is_empty() {
-        "An annotated Blood example covering ${ex.name}."
+        lead
     } else {
-        docs
+        clip_chars("$lead $docs", 155)
     }
 }
 
@@ -666,11 +702,12 @@ fn render_meta(m: PageMeta) -> str {
     <meta property="og:image:type" content="image/jpeg">
     <meta property="og:image:width" content="1200">
     <meta property="og:image:height" content="630">
-    <meta property="og:image:alt" content="Blood by Example">
+    <meta property="og:image:alt" content="Blood by Example: annotated Blood programs">
     <meta name="twitter:card" content="summary_large_image">
     <meta name="twitter:title" content="$title">
     <meta name="twitter:description" content="$description">
     <meta name="twitter:image" content="$image">
+    <meta name="twitter:image:alt" content="Blood by Example: annotated Blood programs">
 
 """)
     if !m.json_ld.is_empty() {
@@ -693,19 +730,58 @@ fn json_ld_index(examples: Vec<Example>) -> str {
     }
     let desc = escape_json(index_description())
     let home = escape_json(page_url(""))
-    "{\"@context\":\"https://schema.org\",\"@graph\":[{\"@type\":\"WebSite\",\"name\":\"Blood by Example\",\"url\":\"$home\",\"description\":\"$desc\",\"inLanguage\":\"en\"},{\"@type\":\"ItemList\",\"itemListElement\":[$items]}]}"
+    let title = escape_json(index_title())
+    "{\"@context\":\"https://schema.org\",\"@graph\":[{\"@type\":\"WebSite\",\"name\":\"Blood by Example\",\"url\":\"$home\",\"description\":\"$desc\",\"inLanguage\":\"en\",\"publisher\":{\"@type\":\"Person\",\"name\":\"Jakob Lorz\",\"url\":\"https://jakoblorz.de\"}},{\"@type\":\"CollectionPage\",\"name\":\"$title\",\"url\":\"$home\",\"description\":\"$desc\",\"inLanguage\":\"en\",\"about\":{\"@type\":\"ComputerLanguage\",\"name\":\"Blood\",\"url\":\"https://blood-lang.org\"},\"isPartOf\":{\"@type\":\"WebSite\",\"name\":\"Blood by Example\",\"url\":\"$home\"}},{\"@type\":\"ItemList\",\"name\":\"Blood examples\",\"itemListElement\":[$items]}]}"
 }
 
 fn json_ld_example(ex: Example, description: str) -> str {
     let name = escape_json(ex.name)
+    let title = escape_json(example_title(ex))
     let url = escape_json(page_url(ex.id))
     let desc = escape_json(description)
     let home = escape_json(page_url(""))
-    "{\"@context\":\"https://schema.org\",\"@type\":[\"TechArticle\",\"LearningResource\"],\"headline\":\"$name\",\"name\":\"Blood by Example: $name\",\"description\":\"$desc\",\"url\":\"$url\",\"inLanguage\":\"en\",\"learningResourceType\":\"example\",\"isPartOf\":{\"@type\":\"WebSite\",\"name\":\"Blood by Example\",\"url\":\"$home\"},\"author\":{\"@type\":\"Person\",\"name\":\"Jakob Lorz\",\"url\":\"https://jakoblorz.de\"},\"license\":\"https://creativecommons.org/licenses/by/4.0/\"}"
+    "{\"@context\":\"https://schema.org\",\"@graph\":[{\"@type\":[\"TechArticle\",\"LearningResource\"],\"headline\":\"$title\",\"name\":\"$title\",\"description\":\"$desc\",\"url\":\"$url\",\"inLanguage\":\"en\",\"learningResourceType\":\"example\",\"about\":{\"@type\":\"ComputerLanguage\",\"name\":\"Blood\",\"url\":\"https://blood-lang.org\"},\"isPartOf\":{\"@type\":\"WebSite\",\"name\":\"Blood by Example\",\"url\":\"$home\"},\"author\":{\"@type\":\"Person\",\"name\":\"Jakob Lorz\",\"url\":\"https://jakoblorz.de\"},\"license\":\"https://creativecommons.org/licenses/by/4.0/\"},{\"@type\":\"BreadcrumbList\",\"itemListElement\":[{\"@type\":\"ListItem\",\"position\":1,\"name\":\"Blood by Example\",\"item\":\"$home\"},{\"@type\":\"ListItem\",\"position\":2,\"name\":\"$name\",\"item\":\"$url\"}]}]}"
 }
 
 fn robots_txt() -> str {
-    "User-agent: *\nAllow: /\n\nSitemap: ${SITE_ORIGIN}/sitemap.xml\n"
+    """
+User-agent: *
+Allow: /
+
+Sitemap: ${SITE_ORIGIN}/sitemap.xml
+
+"""
+}
+
+fn llms_txt(examples: [Example]) -> str {
+    let out = """
+# Blood by Example
+
+> Learn Blood with annotated example programs. A hands-on tutorial from Hello World through ownership, effects, concurrency, and HTTP.
+
+- [Home](${SITE_ORIGIN}/): full list of Blood examples
+- [Hello World](${SITE_ORIGIN}/hello-world): first program
+
+## Examples
+
+"""
+    let section = ""
+    for i in 0..examples.len() {
+        let ex = examples[i]
+        if ex.section != section {
+            section = ex.section.clone()
+            if !section.is_empty() {
+                out.push("\n### $section\n\n")
+            }
+        }
+        let docs = collapse_space(strip_markup(first_docs(ex)))
+        if docs.is_empty() {
+            out.push("- [${ex.name}](${page_url(ex.id)})\n")
+        } else {
+            out.push("- [${ex.name}](${page_url(ex.id)}): $docs\n")
+        }
+    }
+    out
 }
 
 fn sitemap_xml(examples: [Example]) -> str {
@@ -740,17 +816,26 @@ fn read_templates() -> Templates needs { std.sys.Fs } fails { std.sys.IoError, s
 
 fn render_index(t: Templates, examples: Vec<Example>) -> str {
     let items: Vec<str> = []
+    let section = ""
     for ex in examples {
+        if ex.section != section {
+            section = ex.section.clone()
+            if !section.is_empty() {
+                items.push("        <li class=\"section\"><h2>${escape_attr(section)}</h2></li>")
+            }
+        }
         items.push("        <li><a href=\"${ex.id}\">${escape_attr(ex.name)}</a></li>")
     }
+    let title = index_title()
     let desc = index_description()
     let slots: Map<str, str> = Map.new()
+    slots.insert("title", escape_attr(title))
     slots.insert("items", std.text.join(items, "\n"))
     slots.insert("footer", t.footer.clone())
     slots.insert("ink", t.ink.clone())
     slots.insert("lockup", t.lockup.clone())
     slots.insert("meta", render_meta(PageMeta {
-        title: "Blood by Example",
+        title: title,
         description: desc,
         path: "",
         og_type: "website",
@@ -828,12 +913,13 @@ fn render_example(t: Templates, examples: Vec<Example>, at: u64) -> str {
         next.push("      <p class=\"next\">\n        Next example: ")
         next.push("<a href=\"$next_id\" rel=\"next\">${escape_attr(examples[at + 1].name)}</a>.\n      </p>\n")
     }
-    let title = "Blood by Example: ${ex.name}"
+    let title = example_title(ex)
     let desc = example_description(ex)
     let json_ld = json_ld_example(ex, desc)
     let slots: Map<str, str> = Map.new()
     slots.insert("id", ex.id.clone())
     slots.insert("name", escape_attr(ex.name))
+    slots.insert("title", escape_attr(title))
     slots.insert("keys", keys)
     slots.insert("tables", std.text.join(tables, "\n"))
     slots.insert("next", next)
@@ -872,8 +958,15 @@ https://:version.:subdomain.workers.dev/*
 https://:subdomain.workers.dev/*
   X-Robots-Tag: noindex
 
+/
+  Content-Type: text/html; charset=utf-8
+
 /404.html
+  Content-Type: text/html; charset=utf-8
   X-Robots-Tag: noindex
+
+/llms.txt
+  Content-Type: text/plain; charset=utf-8
 
 """
     headers.push("\n")
@@ -882,6 +975,15 @@ https://:subdomain.workers.dev/*
         headers.push("/$id\n  Content-Type: text/html; charset=utf-8\n\n")
     }
     headers
+}
+
+fn asset_redirects(examples: [Example]) -> str {
+    let redirects = ""
+    for i in 0..examples.len() {
+        let id = examples[i].id.clone()
+        redirects.push("/$id/ /$id 301\n")
+    }
+    redirects
 }
 
 fn generate(site: str)
@@ -913,6 +1015,7 @@ fn generate(site: str)
         write_file(std.path.join(site, id), page)?
     }
     let slots: Map<str, str> = Map.new()
+    slots.insert("title", "Blood by Example: Not Found")
     slots.insert("footer", t.footer.clone())
     slots.insert("ink", t.ink.clone())
     slots.insert("lockup", t.lockup.clone())
@@ -925,8 +1028,10 @@ fn generate(site: str)
     }))
     write_file(std.path.join(site, "404.html"), std.bytes.of_str(fill(t.not_found, slots)))?
     write_file(std.path.join(site, "_headers"), std.bytes.of_str(asset_headers(examples)))?
+    write_file(std.path.join(site, "_redirects"), std.bytes.of_str(asset_redirects(examples)))?
     write_file(std.path.join(site, "robots.txt"), std.bytes.of_str(robots_txt()))?
     write_file(std.path.join(site, "sitemap.xml"), std.bytes.of_str(sitemap_xml(examples)))?
+    write_file(std.path.join(site, "llms.txt"), std.bytes.of_str(llms_txt(examples)))?
 }
 
 pub fn main()
