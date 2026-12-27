@@ -296,9 +296,6 @@ p.next {
   margin-bottom: 20px;
   color: var(--bs-ink-2);
 }
-p.next + p.next {
-  margin-top: -8px;
-}
 p.footer {
   margin-top: 32px;
   font-size: 12px;

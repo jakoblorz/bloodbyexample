@@ -906,8 +906,6 @@ fn render_example(t: Templates, examples: Vec<Example>, at: u64) -> str {
     if at > 0 {
         prev_id = examples[at - 1].id.clone()
         keys.push(key_jump("ArrowLeft", prev_id))
-        next.push("      <p class=\"next\">\n        Previous example: ")
-        next.push("<a href=\"$prev_id\" rel=\"prev\">${escape_attr(examples[at - 1].name)}</a>.\n      </p>\n")
     }
     if at + 1 < examples.len() {
         next_id = examples[at + 1].id.clone()
