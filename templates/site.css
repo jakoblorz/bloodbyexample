@@ -199,11 +199,9 @@ h1 a:hover, h1 a:focus-visible {
 }
 h1.intro-title,
 h1.page-title {
-  /* One line, so the text below starts at the same height on
-     every page; narrow screens scroll example pages anyway. */
   display: flex;
+  flex-wrap: wrap;
   align-items: baseline;
-  white-space: nowrap;
   margin-top: 44px;
   margin-bottom: 4px;
   font-size: 32px;
