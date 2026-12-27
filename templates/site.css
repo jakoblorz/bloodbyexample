@@ -198,14 +198,27 @@ h2.intro-title {
   margin-bottom: 4px;
   line-height: 1;
 }
-h2.intro-title a.intro-lockup {
-  --bs-cap: 38px;
+a.intro-lockup {
+  /* Size the drop + BLOOD to OpenMono Cond's cap-height. */
+  font-family: var(--bs-cond);
+  --bs-cap: 0.69em;
+  --bs-cap: 1cap;
   display: inline-flex;
   flex-wrap: wrap;
   align-items: baseline;
-  gap: 10px 14px;
+  gap: 0 0.4em;
   color: inherit;
   text-decoration: none;
+}
+h2.intro-title a.intro-lockup {
+  font-size: 32px;
+}
+h2.page-title {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  font-family: var(--bs-cond);
+  line-height: 1;
 }
 .blood-lockup {
   display: inline-flex;
@@ -233,21 +246,22 @@ h2.intro-title a.intro-lockup {
   aspect-ratio: 969.9711443942965 / 347.19;
   font-family: var(--bs-wordmark);
 }
-.intro-title-rest {
+.intro-title-rest,
+.page-title-name {
   font-family: var(--bs-cond);
   font-weight: 500;
-  font-size: 32px;
+  font-size: 1em;
   line-height: 1;
   letter-spacing: 0.01em;
   color: #f2f2f2;
   transition: color 0.16s ease;
 }
-h2.intro-title a.intro-lockup:hover .blood-lockup,
-h2.intro-title a.intro-lockup:focus-visible .blood-lockup {
+a.intro-lockup:hover .blood-lockup,
+a.intro-lockup:focus-visible .blood-lockup {
   color: #f23652;
 }
-h2.intro-title a.intro-lockup:hover .intro-title-rest,
-h2.intro-title a.intro-lockup:focus-visible .intro-title-rest {
+a.intro-lockup:hover .intro-title-rest,
+a.intro-lockup:focus-visible .intro-title-rest {
   color: #fff;
 }
 div.example,

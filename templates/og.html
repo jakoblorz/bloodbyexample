@@ -17,6 +17,12 @@
         font-weight: 400;
         font-style: normal;
       }
+      @font-face {
+        font-family: "Anton";
+        src: url("anton.woff2") format("woff2");
+        font-weight: 400;
+        font-style: normal;
+      }
       html, body {
         margin: 0;
         width: 1200px;
@@ -71,32 +77,70 @@
         left: 440px;
         top: -36px;
       }
+      .ink-defs {
+        position: absolute;
+        width: 0;
+        height: 0;
+        pointer-events: none;
+      }
       .title {
+        --bs-cap: 0.69em;
+        --bs-cap: 1cap;
         position: absolute;
         left: 72px;
-        top: 186px;
+        right: 72px;
+        top: 248px;
         z-index: 2;
         display: flex;
-        align-items: center;
-        gap: 28px;
+        align-items: baseline;
+        gap: 0 0.32em;
         font-family: "OpenMono Cond", ui-monospace, monospace;
         font-weight: 500;
-        font-size: 100px;
-        line-height: 1.22;
+        font-size: 92px;
+        line-height: 1;
         letter-spacing: 0.01em;
         color: #f2f2f2;
         font-variant-ligatures: none;
         font-feature-settings: "calt" 0;
       }
-      .drop {
+      .blood-lockup {
+        display: inline-flex;
+        align-items: flex-start;
+        height: var(--bs-cap);
+        color: #dc1f3a;
+        user-select: none;
+        -webkit-user-select: none;
+      }
+      .blood-lockup svg {
+        display: block;
         flex: none;
-        height: 2.18em;
         width: auto;
-        aspect-ratio: 52 / 94;
+        overflow: visible;
+        filter: url(#bs-ink);
+      }
+      .blood-lockup-drop {
+        height: var(--bs-cap);
+        aspect-ratio: 316 / 450.54;
+        margin-right: calc(var(--bs-cap) * 0.2);
+      }
+      .blood-lockup-word {
+        height: var(--bs-cap);
+        aspect-ratio: 969.9711443942965 / 347.19;
+        font-family: "Anton", Impact, "Arial Narrow Bold", sans-serif;
+      }
+      .title-rest {
+        font: inherit;
+        color: inherit;
       }
     </style>
   </head>
   <body>
+    <svg width="0" height="0" class="ink-defs" aria-hidden="true">
+      <filter id="bs-ink" x="-6%" y="-6%" width="112%" height="112%" color-interpolation-filters="sRGB">
+        <feTurbulence type="fractalNoise" baseFrequency="0.025 0.0325" numOctaves="2" seed="3" result="n"/>
+        <feDisplacementMap in="SourceGraphic" in2="n" scale="1.9" xChannelSelector="R" yChannelSelector="G"/>
+      </filter>
+    </svg>
     <div class="card">
       <div class="codes" aria-hidden="true">
         <div class="listing"><span class="c1">// Our first program prints the classic</span>
@@ -123,15 +167,15 @@
 }</div>
       </div>
       <div class="title">
-        <div>
-          <div>Blood by</div>
-          <div>Example</div>
-        </div>
-        <svg class="drop" viewBox="14 4 52 94" aria-hidden="true">
-          <circle cx="40" cy="72" r="26" fill="#dc1f3a"/>
-          <path fill="#dc1f3a" d="M40 4 L16 62 L64 62 Z"/>
-          <ellipse fill="#ff6b7a" cx="48" cy="78" rx="7" ry="9" opacity="0.4"/>
-        </svg>
+        <span class="blood-lockup" role="img" aria-label="Blood">
+          <svg class="blood-lockup-drop" viewBox="354 297.48 316 450.54" fill="currentColor" aria-hidden="true">
+            <path d="M 494.75 307.36 A 20 20 0 0 1 529.25 307.36 L 648.24 510 A 158 158 0 1 1 375.76 510 Z"/>
+          </svg>
+          <svg class="blood-lockup-word" viewBox="16.266951347123424 0 969.9711443942965 347.19" preserveAspectRatio="none" aria-hidden="true">
+            <text x="0" y="347.19" textLength="1000" lengthAdjust="spacingAndGlyphs" font-size="404" fill="currentColor">BLOOD</text>
+          </svg>
+        </span>
+        <span class="title-rest">by Example</span>
       </div>
     </div>
   </body>
