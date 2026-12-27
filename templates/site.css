@@ -199,40 +199,37 @@ h1 a:hover, h1 a:focus-visible {
 }
 h1.intro-title,
 h1.page-title {
+  /* One line, so the text below starts at the same height on
+     every page; narrow screens scroll example pages anyway. */
   display: flex;
-  flex-wrap: wrap;
   align-items: baseline;
+  white-space: nowrap;
+  margin-top: 44px;
+  margin-bottom: 4px;
   font-size: 32px;
   line-height: 1;
 }
-h1.intro-title,
-h1.page-title {
-  margin-top: 44px;
-  margin-bottom: 4px;
-}
 a.intro-lockup {
-  /* Drop + BLOOD stand just above OpenMono Cond's cap-height. */
-  font-family: var(--bs-cond);
+  /* Drop + BLOOD stand a bit above OpenMono Cond's cap-height
+     (0.69em). Not `cap`: engines read it from different font
+     metrics, and some don't support it. */
   --bs-cap: calc(0.69em * 1.14);
-  --bs-cap: calc(1cap * 1.14);
-  display: inline-flex;
-  align-items: baseline;
-  gap: 0 0.35em;
+  font-family: var(--bs-cond);
+  white-space: nowrap;
   color: inherit;
   text-decoration: none;
 }
 .blood-lockup {
-  display: inline-flex;
-  align-items: flex-start;
-  height: var(--bs-cap);
   color: var(--bs-red);
   transition: color 0.16s ease;
   -webkit-user-select: none;
   user-select: none;
 }
 .blood-lockup svg {
-  display: block;
-  flex: none;
+  /* Inline replaced elements sit on the text baseline in every
+     engine; flex baselines for text-less items don't. */
+  display: inline;
+  vertical-align: baseline;
   overflow: visible;
   filter: url(#bs-ink);
 }
@@ -246,7 +243,6 @@ a.intro-lockup {
   width: calc(var(--bs-cap) * 969.9711443942965 / 347.19);
 }
 .blood-lockup-word text {
-  /* Not on the svg itself: 1cap there would resolve against Anton. */
   font-family: var(--bs-wordmark);
 }
 .intro-title-rest,
