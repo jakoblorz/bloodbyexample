@@ -21,7 +21,7 @@ example programs, in the style of [Go by Example](https://gobyexample.com).
 ## Building
 
 Requires `blood` on your `PATH` ([install](https://blood-lang.org));
-tested with v0.0.25.
+tested with v0.0.26.
 
 ```console
 $ tools/lint
