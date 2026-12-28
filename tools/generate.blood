@@ -513,11 +513,11 @@ fn page_url(path: str) -> str {
 }
 
 fn index_title() -> str {
-    "Blood by Example: Learn Blood with annotated programs"
+    "Blood by Example: Learn the Blood programming language"
 }
 
 fn index_description() -> str {
-    "Learn Blood with annotated example programs. A hands-on tutorial from Hello World through ownership, effects, concurrency, and HTTP."
+    "Learn the Blood programming language with annotated programs. A hands-on tutorial from Hello World through ownership, effects, concurrency, and HTTP."
 }
 
 fn example_title(ex: Example) -> str {
@@ -650,7 +650,7 @@ fn clip_chars(s: str, max: u64) -> str {
 
 fn example_description(ex: Example) -> str {
     let docs = collapse_space(strip_markup(first_docs(ex)))
-    let lead = "${ex.name} in Blood."
+    let lead = "${ex.name} in the Blood programming language."
     if docs.is_empty() {
         lead
     } else {
@@ -702,12 +702,12 @@ fn render_meta(m: PageMeta) -> str {
     <meta property="og:image:type" content="image/jpeg">
     <meta property="og:image:width" content="1200">
     <meta property="og:image:height" content="630">
-    <meta property="og:image:alt" content="Blood by Example: annotated Blood programs">
+    <meta property="og:image:alt" content="Blood by Example: annotated programs for the Blood programming language">
     <meta name="twitter:card" content="summary_large_image">
     <meta name="twitter:title" content="$title">
     <meta name="twitter:description" content="$description">
     <meta name="twitter:image" content="$image">
-    <meta name="twitter:image:alt" content="Blood by Example: annotated Blood programs">
+    <meta name="twitter:image:alt" content="Blood by Example: annotated programs for the Blood programming language">
 
 """)
     if !m.json_ld.is_empty() {
@@ -731,7 +731,7 @@ fn json_ld_index(examples: Vec<Example>) -> str {
     let desc = escape_json(index_description())
     let home = escape_json(page_url(""))
     let title = escape_json(index_title())
-    "{\"@context\":\"https://schema.org\",\"@graph\":[{\"@type\":\"WebSite\",\"name\":\"Blood by Example\",\"url\":\"$home\",\"description\":\"$desc\",\"inLanguage\":\"en\",\"publisher\":{\"@type\":\"Person\",\"name\":\"Jakob Lorz\",\"url\":\"https://jakoblorz.de\"}},{\"@type\":\"CollectionPage\",\"name\":\"$title\",\"url\":\"$home\",\"description\":\"$desc\",\"inLanguage\":\"en\",\"about\":{\"@type\":\"ComputerLanguage\",\"name\":\"Blood\",\"url\":\"https://blood-lang.org\"},\"isPartOf\":{\"@type\":\"WebSite\",\"name\":\"Blood by Example\",\"url\":\"$home\"}},{\"@type\":\"ItemList\",\"name\":\"Blood examples\",\"itemListElement\":[$items]}]}"
+    "{\"@context\":\"https://schema.org\",\"@graph\":[{\"@type\":\"WebSite\",\"name\":\"Blood by Example\",\"url\":\"$home\",\"description\":\"$desc\",\"inLanguage\":\"en\",\"publisher\":{\"@type\":\"Person\",\"name\":\"Jakob Lorz\",\"url\":\"https://jakoblorz.de\"}},{\"@type\":\"CollectionPage\",\"name\":\"$title\",\"url\":\"$home\",\"description\":\"$desc\",\"inLanguage\":\"en\",\"about\":{\"@type\":\"ComputerLanguage\",\"name\":\"Blood\",\"alternateName\":\"Blood programming language\",\"url\":\"https://blood-lang.org\"},\"isPartOf\":{\"@type\":\"WebSite\",\"name\":\"Blood by Example\",\"url\":\"$home\"}},{\"@type\":\"ItemList\",\"name\":\"Blood examples\",\"itemListElement\":[$items]}]}"
 }
 
 fn json_ld_example(ex: Example, description: str) -> str {
@@ -740,7 +740,7 @@ fn json_ld_example(ex: Example, description: str) -> str {
     let url = escape_json(page_url(ex.id))
     let desc = escape_json(description)
     let home = escape_json(page_url(""))
-    "{\"@context\":\"https://schema.org\",\"@graph\":[{\"@type\":[\"TechArticle\",\"LearningResource\"],\"headline\":\"$title\",\"name\":\"$title\",\"description\":\"$desc\",\"url\":\"$url\",\"inLanguage\":\"en\",\"learningResourceType\":\"example\",\"about\":{\"@type\":\"ComputerLanguage\",\"name\":\"Blood\",\"url\":\"https://blood-lang.org\"},\"isPartOf\":{\"@type\":\"WebSite\",\"name\":\"Blood by Example\",\"url\":\"$home\"},\"author\":{\"@type\":\"Person\",\"name\":\"Jakob Lorz\",\"url\":\"https://jakoblorz.de\"},\"license\":\"https://creativecommons.org/licenses/by/4.0/\"},{\"@type\":\"BreadcrumbList\",\"itemListElement\":[{\"@type\":\"ListItem\",\"position\":1,\"name\":\"Blood by Example\",\"item\":\"$home\"},{\"@type\":\"ListItem\",\"position\":2,\"name\":\"$name\",\"item\":\"$url\"}]}]}"
+    "{\"@context\":\"https://schema.org\",\"@graph\":[{\"@type\":[\"TechArticle\",\"LearningResource\"],\"headline\":\"$title\",\"name\":\"$title\",\"description\":\"$desc\",\"url\":\"$url\",\"inLanguage\":\"en\",\"learningResourceType\":\"example\",\"about\":{\"@type\":\"ComputerLanguage\",\"name\":\"Blood\",\"alternateName\":\"Blood programming language\",\"url\":\"https://blood-lang.org\"},\"isPartOf\":{\"@type\":\"WebSite\",\"name\":\"Blood by Example\",\"url\":\"$home\"},\"author\":{\"@type\":\"Person\",\"name\":\"Jakob Lorz\",\"url\":\"https://jakoblorz.de\"},\"license\":\"https://creativecommons.org/licenses/by/4.0/\"},{\"@type\":\"BreadcrumbList\",\"itemListElement\":[{\"@type\":\"ListItem\",\"position\":1,\"name\":\"Blood by Example\",\"item\":\"$home\"},{\"@type\":\"ListItem\",\"position\":2,\"name\":\"$name\",\"item\":\"$url\"}]}]}"
 }
 
 fn robots_txt() -> str {
@@ -757,7 +757,7 @@ fn llms_txt(examples: [Example]) -> str {
     let out = """
 # Blood by Example
 
-> Learn Blood with annotated example programs. A hands-on tutorial from Hello World through ownership, effects, concurrency, and HTTP.
+> ${index_description()}
 
 - [Home](${SITE_ORIGIN}/): full list of Blood examples
 - [Hello World](${SITE_ORIGIN}/hello-world): first program
